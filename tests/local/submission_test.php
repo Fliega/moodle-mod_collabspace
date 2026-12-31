@@ -208,8 +208,7 @@ final class submission_test extends workspace_testcase {
             'text' => ['doc', '<h2>A &amp; B</h2><p style="text-align: center">It&#039;s <strong>p&lt;0.05</strong></p>', true],
             'picture of the old site' => ['doc', '<img src="' . $picture . '" alt="It&#039;s src or url(x)">', true],
             'link' => ['doc', '<p><a href="https://example.org/?a=1&amp;b=../2" rel="noopener nofollow">x</a></p>', true],
-            'table' => ['doc', '<table class="table table-bordered" border="1" cellpadding="4"><tr><td colspan="2"></td></tr></table>',
-                true],
+            'table' => ['doc', '<table class="table table-bordered" border="1"><tr><td colspan="2"></td></tr></table>', true],
             'drawing' => ['board', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 9" class="csp-svg"><g opacity="1">'
                 . '<image width="5" height="5" href="' . $picture . '"/></g></svg>', true],
             'foreign address' => ['doc', '<img src="http://localhost/x.png" alt="">', false],

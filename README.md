@@ -76,8 +76,8 @@ Figures of version 1.0.0, measured in December 2026.
 
 | What | How much |
 | --- | --- |
-| Unit tests | @@T@@ tests with @@A@@ checks, on Moodle 4.5 and 5.3, each on PostgreSQL 17, MariaDB 11.8 and MySQL 8.4 |
-| Browser tests | 7 scenarios with 89 steps in Chrome, on Moodle 4.5 and 5.3, with accessibility checks (axe) |
+| Unit tests | 119 tests with 905 checks, on Moodle 4.5 and 5.3, each on PostgreSQL 17, MariaDB 11.8 and MySQL 8.4 |
+| Browser tests | 7 scenarios with 116 steps in Chrome, on Moodle 4.5 and 5.3, with accessibility checks (axe) |
 | Merging of changes | 6,000 random documents of several authors, same result in PHP and in Yjs |
 | Whiteboard with 200 people | 200 learners in one workspace, 20 of them drawing: no failed request, answers after 72 ms (median) and 0.53 s (95 percent) |
 | 50 groups at the same moment | 200 learners, 100 of them writing: no failed request and nothing lost. Six PHP processes were fully busy, answers took 1.3 s (median) |
