@@ -178,6 +178,9 @@ About 15 minutes, on a site that is set up. Lena and Noah in two windows, Ruth i
 - [ ] **TP-72 Template.** Change the template after Group 1 has started. Group 1 keeps its text, Group 5 gets the new one. **(auto)**
 - [ ] **TP-73 Copy and restore.** Duplicate the activity, and restore a backup with user data into a new course. Text, authors,
   replay, comments and grades are there. **(auto)**
+- [ ] **TP-78 Receipt after a restore.** Restore a course with handed in work that holds a picture on another site. The PDF of the
+  receipt shows the picture. In the backup, change the picture to `src="/etc/passwd"`: the PDF has only the page with the checksum.
+  **(auto for the changed content)**
 - [ ] **TP-74 Reset.** Reset the course with the work of learners. The template stays, and the first phase starts again. **(auto)**
 - [ ] **TP-75 Privacy.** Export and delete the data of Noah. The text of the group stays, his name is gone. **(auto)**
 - [ ] **TP-76 Deleted person.** Delete the account of Jonas. Workspace, replay and grading open and show *Deleted user*.

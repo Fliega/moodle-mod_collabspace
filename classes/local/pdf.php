@@ -25,6 +25,15 @@ namespace mod_collabspace\local;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 final class pdf {
+    /** @var string Address of a picture. A restored receipt still names the old site and workspace. */
+    private const PICTURE = '~\b(src|href)="[^"]*(?:/|%2F)mod_collabspace(?:/|%2F)media(?:/|%2F)\d+(?:/|%2F)'
+        . '([0-9a-f]{40}\.\w+)"~';
+
+    /** @var string[] Tags of the classes render and board_svg. */
+    private const TAGS = ['a', 'blockquote', 'br', 'code', 'em', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'hr', 'img', 'li', 'mark',
+        'ol', 'p', 'pre', 's', 'section', 'span', 'strong', 'sub', 'sup', 'table', 'td', 'th', 'tr', 'u', 'ul',
+        'circle', 'ellipse', 'g', 'image', 'line', 'path', 'polygon', 'polyline', 'rect', 'svg', 'text', 'tspan'];
+
     /**
      * Constructor.
      *
@@ -47,6 +56,9 @@ final class pdf {
         require_once($CFG->libdir . '/pdflib.php');
         $mode = $this->room->space->record->editormode;
         $content = $receipt ? (string)$receipt->content : $this->room->snapshot();
+        if ($receipt && $mode !== 'code' && !$this->is_own($content)) {
+            $content = '';
+        }
         $landscape = $mode === 'board';
         $pdf = new \pdf($landscape ? 'L' : 'P');
         $pdf->setPrintHeader(false);
@@ -114,6 +126,31 @@ final class pdf {
     }
 
     /**
+     * True if a stored work looks like the output of this plugin.
+     *
+     * A receipt can come from a backup that somebody has changed. TCPDF loads every address that it finds in pictures, styles and
+     * fonts, also files of the server, and attaches files that a link names. So each tag has to be of a known kind, only pictures
+     * of the workspace may be loaded, and links lead to the web.
+     *
+     * @param string $content HTML or SVG
+     * @return bool
+     */
+    private function is_own(string $content): bool {
+        preg_match_all('~<[^>]*>?~', $content, $tags);
+        foreach ($tags[0] as $tag) {
+            if (!preg_match('~^</?([a-z][a-z0-9]*)((?:\s+[a-zA-Z:-]+="[^"<>]*")*)\s*/?>$~', $tag, $parts)) {
+                return false;
+            }
+            $rest = preg_replace([self::PICTURE, '~\balt="[^"]*"~', '~\bhref="(?:https?|mailto):[^"]*"~i'], '', $parts[2]);
+            $rest = $parts[1] === 'a' || in_array($parts[1], ['img', 'image'], true) ? $rest : $parts[2];
+            if (!in_array($parts[1], self::TAGS, true) || preg_match('~src|href|url|\.\.|&|\\\\~i', $rest)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
      * Puts the pictures into the content, because the PDF library cannot load them from the site.
      *
      * @param string $content HTML or SVG from the server
@@ -121,13 +158,15 @@ final class pdf {
      */
     private function embed(string $content): string {
         $svg = $this->room->space->record->editormode === 'board';
-        $pattern = '~(src|href)="' . preg_quote(s(media::base($this->room)), '~') . '([0-9a-f]{40}\.\w+)"~';
-        return preg_replace_callback($pattern, function (array $found) use ($svg): string {
-            $file = $this->file($found[2]);
-            $data = $file ? base64_encode($file->get_content()) : '';
-            return $svg
-                ? 'xlink:href="data:' . ($file ? $file->get_mimetype() : 'image/png') . ';base64,' . $data . '"'
-                : 'src="@' . $data . '"';
+        return preg_replace_callback('~<(?:img|image)\b[^>]*>~', function (array $tag) use ($svg): string {
+            $file = preg_match(self::PICTURE, $tag[0], $found) ? $this->file($found[2]) : null;
+            if (!$file) {
+                // TCPDF gives up the whole document if one picture is missing.
+                return '';
+            }
+            $data = base64_encode($file->get_content());
+            $address = $svg ? "xlink:href=\"data:{$file->get_mimetype()};base64,{$data}\"" : "src=\"@{$data}\"";
+            return str_replace($found[0], $address, $tag[0]);
         }, $content) ?? '';
     }
 

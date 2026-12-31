@@ -181,6 +181,50 @@ final class submission_test extends workspace_testcase {
     }
 
     /**
+     * A receipt from a changed backup must not make the server load files or addresses.
+     *
+     * @dataProvider contents
+     * @param string $mode kind of work
+     * @param string $content stored work
+     * @param bool $good true if this plugin can have written it
+     */
+    #[\PHPUnit\Framework\Attributes\DataProvider('contents')]
+    public function test_foreign_receipts_are_not_drawn(string $mode, string $content, bool $good): void {
+        $room = $this->room($this->space(['editormode' => $mode]));
+        $check = new \ReflectionMethod(pdf::class, 'is_own');
+        $this->assertSame($good, $check->invoke(new pdf($room), $content));
+        $receipt = (object)['content' => $content, 'sha256' => hash('sha256', $content), 'detail' => '{}', 'timecreated' => 1];
+        $this->assertStringStartsWith('%PDF-', (new pdf($room))->create($receipt));
+    }
+
+    /**
+     * Stored works.
+     *
+     * @return array[]
+     */
+    public static function contents(): array {
+        $picture = 'https://old.example/pluginfile.php/7/mod_collabspace/media/3/' . sha1('a') . '.png';
+        return [
+            'text' => ['doc', '<h2>A &amp; B</h2><p style="text-align: center">It&#039;s <strong>p&lt;0.05</strong></p>', true],
+            'picture of the old site' => ['doc', '<img src="' . $picture . '" alt="It&#039;s src or url(x)">', true],
+            'link' => ['doc', '<p><a href="https://example.org/?a=1&amp;b=../2" rel="noopener nofollow">x</a></p>', true],
+            'table' => ['doc', '<table class="table table-bordered" border="1" cellpadding="4"><tr><td colspan="2"></td></tr></table>',
+                true],
+            'drawing' => ['board', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 9" class="csp-svg"><g opacity="1">'
+                . '<image width="5" height="5" href="' . $picture . '"/></g></svg>', true],
+            'foreign address' => ['doc', '<img src="http://localhost/x.png" alt="">', false],
+            'file of the server' => ['doc', '<img src="/etc/passwd" alt="">', false],
+            'without quotes' => ['doc', '<img src=/etc/passwd>', false],
+            'two addresses' => ['doc', '<img src="' . $picture . '" src="/etc/passwd">', false],
+            'attached file' => ['doc', '<a href="*/etc/passwd">x</a>', false],
+            'style sheet' => ['doc', '<link rel="stylesheet" href="http://localhost/x.css">', false],
+            'style' => ['doc', '<p style="background: url(/etc/passwd)">x</p>', false],
+            'unfinished tag' => ['doc', '<p>x</p><img src="/etc/passwd"', false],
+            'picture in a drawing' => ['board', '<svg viewBox="0 0 9 9"><image xlink:href="/etc/passwd"/></svg>', false],
+        ];
+    }
+
+    /**
      * Kinds of work.
      *
      * @return array[]
