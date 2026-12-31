@@ -235,14 +235,14 @@ laptop with ten cores.
 | 200 people in one whiteboard, 20 drawing, 35 s | 1,100 requests, none failed, 84 shapes, same board for all |
 | Answer of the server | 72 ms median, 0.53 s for 95 percent, 10 KB |
 | A shape reaches the last of the 200 | 5.6 s median |
-| 50 groups of 4, 100 people writing, 35 s | 2,130 requests, none failed, 812 paragraphs |
-| Answer of the server | 1.3 s median, all six workers busy (61 requests per second) |
+| 50 groups of 4, 100 people writing, 35 s | 2,632 requests, none failed, 1,037 paragraphs |
+| Answer of the server | 0.49 s median, 1.0 s for 95 percent (75 requests per second) |
 | One person alone | 98 ms |
 | Opening a workspace while 200 log in | 0.17 s median |
 | Class view with 50 groups, in the browser | 0.8 s |
 | Grading list with 200 learners, in the browser | 0.3 s |
 
-The second trial was made before the pages started to wait longer for a slow server.
+In both trials the learners asked as often as the real page does, which waits longer for a slow server.
 
 ## Finding the cause of a fault
 
