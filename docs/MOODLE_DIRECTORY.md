@@ -10,7 +10,7 @@ Group work in real time as a Moodle activity: a shared document, whiteboard or c
 
 ## Description
 
-`Activity` `mod/collabspace`
+`Activity [mod/collabspace]`
 
 Each group gets one workspace, everybody works in it at the same time, and the teacher sees how it came about. CollabSpace is a Moodle activity and needs no other plugin and no extra server.
 
