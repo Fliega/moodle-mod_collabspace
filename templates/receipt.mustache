@@ -1,0 +1,56 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_collabspace/receipt
+
+    Receipt of handed in work.
+
+    Example context (json):
+    {
+        "room": "Group 1", "when": "1 May 2026, 10:00", "who": "Ann Meier", "sha256": "a1b2c3", "intact": true, "delivery": "Passed on for 3 people",
+        "people": [{"name": "Ann Meier", "share": 60, "added": 1200, "deleted": 100, "minutes": 35}], "download": "#", "back": "#"
+    }
+}}
+<div class="csp-card csp-receiptpage">
+    <h2 class="csp-h">{{#str}} receipt, mod_collabspace {{/str}}</h2>
+    <dl>
+        <dt>{{#str}} workspace, mod_collabspace {{/str}}</dt><dd>{{room}}</dd>
+        <dt>{{#str}} handedin_when, mod_collabspace {{/str}}</dt><dd>{{when}}</dd>
+        <dt>{{#str}} handedin_who, mod_collabspace {{/str}}</dt><dd>{{who}}</dd>
+        <dt>SHA-256</dt><dd><code class="csp-sha">{{sha256}}</code></dd>
+        {{#delivery}}<dt>{{#str}} assigncmid, mod_collabspace {{/str}}</dt><dd>{{delivery}}</dd>{{/delivery}}
+    </dl>
+    {{#intact}}<p class="alert alert-success">{{#str}} intact, mod_collabspace {{/str}}</p>{{/intact}}
+    {{^intact}}<p class="alert alert-danger">{{#str}} notintact, mod_collabspace {{/str}}</p>{{/intact}}
+    <div class="table-responsive">
+        <table class="csp-table">
+            <thead><tr>
+                <th scope="col">{{#str}} name, mod_collabspace {{/str}}</th>
+                <th scope="col" class="csp-num">{{#str}} share, mod_collabspace {{/str}}</th>
+                <th scope="col" class="csp-num">{{#str}} added, mod_collabspace {{/str}}</th>
+                <th scope="col" class="csp-num">{{#str}} deleted, mod_collabspace {{/str}}</th>
+                <th scope="col" class="csp-num">{{#str}} activeminutes, mod_collabspace {{/str}}</th>
+            </tr></thead>
+            <tbody>
+            {{#people}}<tr><th scope="row">{{name}}</th><td class="csp-num">{{share}} %</td><td class="csp-num">{{added}}</td><td class="csp-num">{{deleted}}</td><td class="csp-num">{{minutes}}</td></tr>{{/people}}
+            </tbody>
+        </table>
+    </div>
+    <p class="csp-hint">{{#str}} receiptexplained, mod_collabspace {{/str}}</p>
+    <a class="btn btn-primary" href="{{download}}">{{#str}} downloadpdf, mod_collabspace {{/str}}</a>
+    <a class="btn btn-secondary" href="{{back}}">{{#str}} openworkspace, mod_collabspace {{/str}}</a>
+</div>

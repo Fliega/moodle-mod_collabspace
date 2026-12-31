@@ -1,0 +1,102 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_collabspace/figures
+
+    Shares, collaboration graph, work over time and large insertions.
+
+    Example context (json):
+    {
+        "any": true,
+        "board": false,
+        "people": [{"name": "Ann Meier", "colour": 1, "share": 60, "added": 1200, "deleted": 100, "minutes": 35, "nothing": false}],
+        "graph": {
+            "none": false,
+            "lines": [{"x1": 150, "y1": 42, "x2": 150, "y2": 198, "width": 3, "text": "Ann Meier and Ben Kunz: 40"}],
+            "nodes": [{"x": 150, "y": 42, "r": 20, "initials": "AM", "name": "Ann Meier", "colour": 1}]
+        },
+        "together": 24,
+        "hastogether": true,
+        "verdict": "Parts were connected",
+        "timeline": {"width": 400, "from": "1 May", "to": "3 May", "bars": [{"x": 1, "y": 10, "height": 62, "colour": 1}]},
+        "flags": [{"when": "1 May, 10:15", "text": "Ann Meier has pasted 400 characters", "notable": true}]
+    }
+}}
+<section class="csp-figures" aria-label="{{#str}} process, mod_collabspace {{/str}}">
+    <h3 class="csp-h">{{#str}} process, mod_collabspace {{/str}}</h3>
+    {{^any}}<p class="text-body-secondary">{{#str}} nowork, mod_collabspace {{/str}}</p>{{/any}}
+    {{#any}}
+    <div class="csp-figures-grid">
+        <div class="csp-card csp-card-wide">
+            <h4 class="csp-h">{{#str}} shares, mod_collabspace {{/str}}</h4>
+            <div class="table-responsive">
+                <table class="csp-table">
+                    <thead><tr>
+                        <th scope="col">{{#str}} name, mod_collabspace {{/str}}</th>
+                        <th scope="col">{{#str}} share, mod_collabspace {{/str}}</th>
+                        <th scope="col" class="csp-num">{{#str}} added, mod_collabspace {{/str}}</th>
+                        <th scope="col" class="csp-num">{{#str}} deleted, mod_collabspace {{/str}}</th>
+                        <th scope="col" class="csp-num">{{#str}} activeminutes, mod_collabspace {{/str}}</th>
+                    </tr></thead>
+                    <tbody>
+                    {{#people}}
+                    <tr>
+                        <th scope="row"><span class="csp-dot csp-c{{colour}}"></span>{{name}}</th>
+                        <td><span class="csp-bar csp-c{{colour}}"><span style="width: {{share}}%"></span></span> {{share}} %</td>
+                        <td class="csp-num">{{added}}</td>
+                        <td class="csp-num">{{deleted}}</td>
+                        <td class="csp-num">{{minutes}}</td>
+                    </tr>
+                    {{/people}}
+                    </tbody>
+                </table>
+            </div>
+            <p class="csp-hint">{{#board}}{{#str}} shares_board, mod_collabspace {{/str}}{{/board}}{{^board}}{{#str}} shares_text, mod_collabspace {{/str}}{{/board}}</p>
+        </div>
+        {{#graph}}
+        <div class="csp-card">
+            <h4 class="csp-h">{{#str}} together, mod_collabspace {{/str}}</h4>
+            <svg class="csp-graph" viewBox="0 0 300 240" role="img" aria-label="{{#str}} together, mod_collabspace {{/str}}">
+                {{#lines}}<line x1="{{x1}}" y1="{{y1}}" x2="{{x2}}" y2="{{y2}}" stroke-width="{{width}}"><title>{{text}}</title></line>{{/lines}}
+                {{#nodes}}<g class="csp-c{{colour}}"><circle cx="{{x}}" cy="{{y}}" r="{{r}}"><title>{{name}}</title></circle><text x="{{x}}" y="{{y}}" dy="4">{{initials}}</text></g>{{/nodes}}
+            </svg>
+            {{#hastogether}}<p class="csp-verdict"><strong>{{together}} %</strong> {{verdict}}</p>{{/hastogether}}
+            <p class="csp-hint">{{#str}} together_text, mod_collabspace {{/str}}</p>
+            <ul class="visually-hidden">{{#lines}}<li>{{text}}</li>{{/lines}}</ul>
+        </div>
+        {{/graph}}
+        {{#timeline}}
+        <div class="csp-card">
+            <h4 class="csp-h">{{#str}} overtime, mod_collabspace {{/str}}</h4>
+            <svg class="csp-timeline" viewBox="0 0 {{width}} 74" preserveAspectRatio="none" role="img" aria-label="{{#str}} overtime, mod_collabspace {{/str}}">
+                {{#bars}}<rect class="csp-c{{colour}}" x="{{x}}" y="{{y}}" width="8" height="{{height}}"></rect>{{/bars}}
+                <line x1="0" y1="73" x2="{{width}}" y2="73"></line>
+            </svg>
+            <div class="csp-axis"><span>{{from}}</span><span>{{to}}</span></div>
+        </div>
+        {{/timeline}}
+        <div class="csp-card">
+            <h4 class="csp-h">{{#str}} flags, mod_collabspace {{/str}}</h4>
+            <ul class="csp-flags">
+                {{#flags}}<li{{#notable}} class="csp-notable"{{/notable}}><span class="csp-hint">{{when}}</span> {{text}}</li>{{/flags}}
+                {{^flags}}<li>{{#str}} noflags, mod_collabspace {{/str}}</li>{{/flags}}
+            </ul>
+            <p class="csp-hint">{{#str}} flags_text, mod_collabspace {{/str}}</p>
+        </div>
+    </div>
+    {{/any}}
+</section>

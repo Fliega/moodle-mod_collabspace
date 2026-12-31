@@ -1,0 +1,60 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_collabspace/workspace
+
+    Frame of a workspace. The scripts fill it.
+
+    Example context (json):
+    {
+        "config": "{}",
+        "mode": "doc",
+        "embed": false,
+        "name": "Group 1",
+        "result": {"grade": "82.00 / 100.00", "feedback": "Clear and short."},
+        "others": {"any": true, "links": [{"name": "Group 2", "url": "#", "current": false}], "draft": {"url": "#", "name": "My draft"} }
+    }
+}}
+{{#others}}{{#any}}
+<nav class="csp-switch" aria-label="{{#str}} otherworkspaces, mod_collabspace {{/str}}">
+    {{#links}}
+    <a class="csp-switch-link" href="{{url}}"{{#current}} aria-current="page"{{/current}}>{{name}}</a>
+    {{/links}}
+    {{#draft}}
+    <a class="csp-switch-link" href="{{url}}">{{name}}</a>
+    {{/draft}}
+</nav>
+{{/any}}{{/others}}
+{{#result}}
+<section class="csp-result" aria-label="{{#str}} yourgrade, mod_collabspace {{/str}}">
+    <strong>{{#str}} yourgrade, mod_collabspace {{/str}}: {{grade}}</strong>
+    {{#feedback}}<div>{{{feedback}}}</div>{{/feedback}}
+</section>
+{{/result}}
+<div class="csp csp-mode-{{mode}}{{#embed}} csp-embed{{/embed}}" id="csp-{{uniqid}}" data-region="csp">
+    <div class="csp-loading" data-region="loading" role="status">
+        <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+        {{#str}} loading, mod_collabspace {{/str}}
+    </div>
+    <noscript>{{#str}} needsjavascript, mod_collabspace {{/str}}</noscript>
+    <script type="application/json" data-region="config">{{{config}}}</script>
+</div>
+{{#js}}
+require(['mod_collabspace/workspace'], function(workspace) {
+    workspace.init('csp-{{uniqid}}');
+});
+{{/js}}

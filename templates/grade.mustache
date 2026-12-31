@@ -1,0 +1,54 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_collabspace/grade
+
+    One person: workspace on the left, form on the right, figures below.
+
+    Example context (json):
+    {
+        "name": "Ann Meier", "position": "3 of 20", "list": "#", "previous": "#", "next": "#",
+        "rooms": [{"name": "Group 1", "url": "#", "current": true}], "frame": "about:blank", "replay": "#",
+        "figures": {"any": false}, "form": "<form></form>"
+    }
+}}
+<div class="csp-gradebar">
+    <a href="{{list}}">{{#str}} allpeople, mod_collabspace {{/str}}</a>
+    <h2 class="csp-h">{{name}}</h2>
+    <span class="text-body-secondary">{{position}}</span>
+    <span class="csp-gradebar-end">
+        {{#previous}}<a class="btn btn-secondary" href="{{previous}}">{{#str}} previous {{/str}}</a>{{/previous}}
+        {{#next}}<a class="btn btn-secondary" href="{{next}}">{{#str}} next {{/str}}</a>{{/next}}
+    </span>
+</div>
+{{#rooms.0}}
+<nav class="csp-switch" aria-label="{{#str}} otherworkspaces, mod_collabspace {{/str}}">
+    {{#rooms}}<a class="csp-switch-link" href="{{url}}"{{#current}} aria-current="page"{{/current}}>{{name}}</a>{{/rooms}}
+</nav>
+{{/rooms.0}}
+<div class="csp-grade">
+    <div class="csp-grade-work">
+        {{#frame}}<iframe src="{{frame}}" title="{{#str}} workspace, mod_collabspace {{/str}}"></iframe>{{/frame}}
+        {{^frame}}<p class="text-body-secondary">{{#str}} noworkspace, mod_collabspace {{/str}}</p>{{/frame}}
+        {{#replay}}<p><a href="{{replay}}">{{#str}} openreplay, mod_collabspace {{/str}}</a></p>{{/replay}}
+    </div>
+    <div class="csp-grade-form">
+        <p class="csp-hint">{{#str}} grade_text, mod_collabspace {{/str}}</p>
+        {{{form}}}
+    </div>
+</div>
+{{#figures}}{{> mod_collabspace/figures }}{{/figures}}
