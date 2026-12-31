@@ -89,15 +89,15 @@ const extensions = (lib, {config, zoneView = null, editable = true, onFormula = 
         content: 'block+',
         defining: true,
         isolating: true,
-        addAttributes: () => ({label: {default: ''}, role: {default: ''}}),
+        addAttributes: () => ({label: {'default': ''}, role: {'default': ''}}),
         parseHTML: () => [{tag: 'section[data-zone]', getAttrs: element => ({label: element.dataset.zone, role: ''})}],
         renderHTML: ({node}) => ['section', {'data-zone': node.attrs.label}, 0],
         addNodeView: () => zoneView
     });
     const Picture = lib.Image.extend({
         addAttributes: () => ({
-            file: {default: null, parseHTML: element => element.getAttribute('data-file')},
-            alt: {default: ''}
+            file: {'default': null, parseHTML: element => element.getAttribute('data-file')},
+            alt: {'default': ''}
         }),
         parseHTML: () => [{tag: 'img[data-file]'}],
         renderHTML: ({node}) => [
@@ -112,11 +112,11 @@ const extensions = (lib, {config, zoneView = null, editable = true, onFormula = 
     const Named = lib.Mention.extend({
         addAttributes: () => ({
             id: {
-                default: null,
+                'default': null,
                 parseHTML: element => element.getAttribute('data-id'),
                 renderHTML: values => ({'data-id': values.id})
             },
-            label: {default: ''}
+            label: {'default': ''}
         }),
         renderText: ({node}) => '@' + node.attrs.label,
         renderHTML: ({node}) => [
@@ -181,7 +181,7 @@ const authorMarks = (lib, fragment, doc, colourOf) => {
                     }
                     const colour = colourOf(item.id.client);
                     if (colour !== null) {
-                        const look = {class: `csp-by csp-c${colour}`};
+                        const look = {'class': `csp-by csp-c${colour}`};
                         marks.push(lib.view.Decoration.inline(position, position + item.length, look));
                     }
                     position += item.length;
@@ -228,9 +228,9 @@ const askFormula = async(lib, old, host) => {
         confirm: t('insert'),
         check: () => input.value.trim() !== '',
         body: [
-            h('label', {for: 'csp-latex'}, t('formula_label')),
+            h('label', {'for': 'csp-latex'}, t('formula_label')),
             input,
-            h('div.form-check', {}, block, h('label.form-check-label', {for: 'csp-latex-block'}, t('formula_block'))),
+            h('div.form-check', {}, block, h('label.form-check-label', {'for': 'csp-latex-block'}, t('formula_block'))),
             preview
         ]
     });
@@ -380,7 +380,7 @@ export const create = async({host, toolbar, session, config, root, onMark}) => {
             confirm: t('insert'),
             body: [
                 h('img.csp-preview', {src: config.media + name, alt: ''}),
-                h('label', {for: 'csp-alt'}, t('picture_alt_label')),
+                h('label', {'for': 'csp-alt'}, t('picture_alt_label')),
                 alt
             ]
         });
@@ -409,7 +409,7 @@ export const create = async({host, toolbar, session, config, root, onMark}) => {
                 host: root,
                 title: t('link'),
                 confirm: t('apply'),
-                body: [h('label', {for: 'csp-link'}, t('link_label')), field]
+                body: [h('label', {'for': 'csp-link'}, t('link_label')), field]
             }))
         ) {
             return;
@@ -467,7 +467,7 @@ export const create = async({host, toolbar, session, config, root, onMark}) => {
     ];
     const suggestions = [
         {
-            char: '@',
+            'char': '@',
             pluginKey: new PluginKey('csp-people'),
             items: ({query}) =>
                 session
@@ -489,7 +489,7 @@ export const create = async({host, toolbar, session, config, root, onMark}) => {
             render: suggestionList(() => t('nobody'))
         },
         {
-            char: '/',
+            'char': '/',
             startOfLine: true,
             pluginKey: new PluginKey('csp-blocks'),
             items: ({query}) => blocks.filter(block => block.label.toLowerCase().includes(query.toLowerCase())),
@@ -521,7 +521,7 @@ export const create = async({host, toolbar, session, config, root, onMark}) => {
                         h('span.csp-cursor-name', {}, user.name),
                         '\u2060'
                     ),
-                selectionBuilder: user => ({style: `background-color: ${user.colorLight}`, class: 'csp-selection'})
+                selectionBuilder: user => ({style: `background-color: ${user.colorLight}`, 'class': 'csp-selection'})
             }),
             ysync.yUndoPlugin(),
             new Plugin({

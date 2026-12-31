@@ -171,7 +171,7 @@ export const toDocx = async(doc, config) => {
             superScript: Boolean(marks.superscript),
             highlight: marks.highlight ? 'yellow' : undefined,
             font: marks.code ? 'Courier New' : undefined,
-            break: node.type === 'hardBreak' ? 1 : undefined,
+            'break': node.type === 'hardBreak' ? 1 : undefined,
             style: marks.link ? 'Hyperlink' : undefined
         });
         return marks.link ? new docx.ExternalHyperlink({children: [part], link: marks.link.href}) : part;
@@ -182,6 +182,15 @@ export const toDocx = async(doc, config) => {
             alignment: {center: 'center', right: 'right', justify: 'both'}[node.attrs?.textAlign],
             ...more
         });
+    const codeLines = node =>
+        (node.content || [])
+            .map(child => child.text)
+            .join('')
+            .split('\n')
+            .map(line => {
+                const text = new docx.TextRun({text: line, font: 'Courier New', size: 18});
+                return new docx.Paragraph({children: [text], spacing: {after: 0}});
+            });
     const blocks = (node, more = {}, level = 0) => {
         const children = (values = more, depth = level) => (node.content || []).flatMap(child => blocks(child, values, depth));
         switch (node.type) {
@@ -204,17 +213,7 @@ export const toDocx = async(doc, config) => {
             case 'blockquote':
                 return children({...more, indent: {left: 720}});
             case 'codeBlock':
-                return (node.content || [])
-                    .map(child => child.text)
-                    .join('')
-                    .split('\n')
-                    .map(
-                        line =>
-                            new docx.Paragraph({
-                                children: [new docx.TextRun({text: line, font: 'Courier New', size: 18})],
-                                spacing: {after: 0}
-                            })
-                    );
+                return codeLines(node);
             case 'horizontalRule':
                 return [new docx.Paragraph({thematicBreak: true})];
             case 'blockMath':

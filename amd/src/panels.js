@@ -401,8 +401,8 @@ export default class Panels {
             check: () => field.value.trim() !== '',
             body: [
                 place ? h('blockquote.csp-quote', {}, place.quote) : h('p.csp-hint', {}, this.mode().needs),
-                choice ? [h('label', {for: 'csp-criterion'}, t('criterion')), choice] : [],
-                h('label', {for: 'csp-comment'}, t('comment_text')),
+                choice ? [h('label', {'for': 'csp-criterion'}, t('criterion')), choice] : [],
+                h('label', {'for': 'csp-comment'}, t('comment_text')),
                 field
             ].flat()
         });
@@ -616,7 +616,7 @@ export default class Panels {
                 title: t('version_new'),
                 confirm: t('save'),
                 check: () => field.value.trim() !== '',
-                body: [h('label', {for: 'csp-version'}, t('version_name')), field]
+                body: [h('label', {'for': 'csp-version'}, t('version_name')), field]
             });
             if (!sure) {
                 return;

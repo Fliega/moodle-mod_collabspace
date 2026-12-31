@@ -78,7 +78,7 @@ const authorMarks = (lib, text, colourOf) => {
         if (!item.deleted && item.countable) {
             const colour = colourOf(item.id.client);
             if (colour !== null) {
-                marks.push(lib.view.Decoration.mark({class: `csp-by csp-c${colour}`}).range(position, position + item.length));
+                marks.push(lib.view.Decoration.mark({'class': `csp-by csp-c${colour}`}).range(position, position + item.length));
             }
             position += item.length;
         }
@@ -126,7 +126,7 @@ export const create = async({host, toolbar, session, config, root, onMark}) => {
                 const [from, to] = [absolute(mark.anchor.from), absolute(mark.anchor.to)];
                 return from && to && from.index < to.index
                     ? Decoration.mark({
-                          class: `csp-marked${mark.feedback ? ' csp-marked-feedback' : ''}`,
+                          'class': `csp-marked${mark.feedback ? ' csp-marked-feedback' : ''}`,
                           attributes: {'data-mark': mark.id}
                       }).range(from.index, to.index)
                     : null;
@@ -171,7 +171,7 @@ export const create = async({host, toolbar, session, config, root, onMark}) => {
                 ),
                 output,
                 preview,
-                h('details', {}, h('summary', {}, t('input')), h('label.visually-hidden', {for: 'csp-stdin'}, t('input')), input)
+                h('details', {}, h('summary', {}, t('input')), h('label.visually-hidden', {'for': 'csp-stdin'}, t('input')), input)
             )
         )
     );
@@ -275,7 +275,7 @@ export const create = async({host, toolbar, session, config, root, onMark}) => {
             title,
             confirm: t('apply'),
             check,
-            body: [h('label', {for: 'csp-file'}, t('file_name')), field2, fault]
+            body: [h('label', {'for': 'csp-file'}, t('file_name')), field2, fault]
         });
         return answer ? field2.value.trim() : null;
     };

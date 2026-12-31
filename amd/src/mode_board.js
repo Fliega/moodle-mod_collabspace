@@ -133,7 +133,7 @@ const mount = async(lib, host, config, properties) => {
                         canvasActions: {
                             loadScene: false,
                             saveToActiveFile: false,
-                            export: false,
+                            'export': false,
                             toggleTheme: false,
                             saveAsImage: true
                         }
