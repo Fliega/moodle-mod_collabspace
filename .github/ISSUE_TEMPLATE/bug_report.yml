@@ -6,7 +6,7 @@ body:
     attributes:
       value: |
         Do not include personal data of learners or staff, passwords or tokens.
-        Security problems are [reported privately](https://github.com/Fliega/moodle-mod_peercheck/security/advisories/new).
+        Security problems are [reported privately](https://github.com/Fliega/moodle-mod_collabspace/security/advisories/new).
   - type: textarea
     id: what
     attributes:

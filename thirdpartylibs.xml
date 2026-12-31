@@ -1,0 +1,135 @@
+<?xml version="1.0"?>
+<libraries>
+  <library>
+    <location>thirdparty/build/core.js</location>
+    <name>Yjs</name>
+    <description>Shared data types that merge changes of several people, with y-protocols and lib0</description>
+    <version>13.6.33</version>
+    <license>MIT</license>
+    <licenseversion></licenseversion>
+    <repository>https://github.com/yjs/yjs</repository>
+    <copyrights>
+      <copyright>Kevin Jahns</copyright>
+    </copyrights>
+  </library>
+  <library>
+    <location>thirdparty/build/doc.js</location>
+    <name>TipTap</name>
+    <description>Text editor on top of ProseMirror</description>
+    <version>3.35.3</version>
+    <license>MIT</license>
+    <licenseversion></licenseversion>
+    <repository>https://github.com/ueberdosis/tiptap</repository>
+    <copyrights>
+      <copyright>Tiptap GmbH</copyright>
+    </copyrights>
+  </library>
+  <library>
+    <location>thirdparty/build/doc.css</location>
+    <name>KaTeX</name>
+    <description>Formulas, inside of doc.js and doc.css</description>
+    <version>0.16.47</version>
+    <license>MIT</license>
+    <licenseversion></licenseversion>
+    <repository>https://github.com/KaTeX/KaTeX</repository>
+    <copyrights>
+      <copyright>Khan Academy and other contributors</copyright>
+    </copyrights>
+  </library>
+  <library>
+    <location>thirdparty/build/board.js</location>
+    <name>Excalidraw</name>
+    <description>Whiteboard, with React</description>
+    <version>0.18.1</version>
+    <license>MIT</license>
+    <licenseversion></licenseversion>
+    <repository>https://github.com/excalidraw/excalidraw</repository>
+    <copyrights>
+      <copyright>Excalidraw</copyright>
+    </copyrights>
+  </library>
+  <library>
+    <location>thirdparty/build/board.css</location>
+    <name>Excalidraw styles</name>
+    <description>Styles of the whiteboard</description>
+    <version>0.18.1</version>
+    <license>MIT</license>
+    <licenseversion></licenseversion>
+    <repository>https://github.com/excalidraw/excalidraw</repository>
+    <copyrights>
+      <copyright>Excalidraw</copyright>
+    </copyrights>
+  </library>
+  <library>
+    <location>thirdparty/build/code.js</location>
+    <name>CodeMirror</name>
+    <description>Code editor with languages and y-codemirror.next</description>
+    <version>6.0.2</version>
+    <license>MIT</license>
+    <licenseversion></licenseversion>
+    <repository>https://github.com/codemirror/dev</repository>
+    <copyrights>
+      <copyright>Marijn Haverbeke and others</copyright>
+    </copyrights>
+  </library>
+  <library>
+    <location>thirdparty/build/docx.js</location>
+    <name>docx</name>
+    <description>Writes Word files</description>
+    <version>9.23.0</version>
+    <license>MIT</license>
+    <licenseversion></licenseversion>
+    <repository>https://github.com/dolanmiu/docx</repository>
+    <copyrights>
+      <copyright>Dolan Miu</copyright>
+    </copyrights>
+  </library>
+  <library>
+    <location>thirdparty/build/runner.js</location>
+    <name>Pyodide loader</name>
+    <description>Starts Python inside of a worker</description>
+    <version>314.0.8</version>
+    <license>MPL</license>
+    <licenseversion>2.0</licenseversion>
+    <repository>https://github.com/pyodide/pyodide</repository>
+    <copyrights>
+      <copyright>Pyodide contributors and Mozilla</copyright>
+    </copyrights>
+  </library>
+  <library>
+    <location>thirdparty/build/pyodide</location>
+    <name>Pyodide</name>
+    <description>Python for the browser as WebAssembly</description>
+    <version>314.0.8</version>
+    <license>MPL</license>
+    <licenseversion>2.0</licenseversion>
+    <repository>https://github.com/pyodide/pyodide</repository>
+    <copyrights>
+      <copyright>Pyodide contributors and Mozilla</copyright>
+    </copyrights>
+  </library>
+  <library>
+    <location>thirdparty/build/chunks</location>
+    <name>Shared parts</name>
+    <description>Parts that several of the bundles above load</description>
+    <version>1.0.0</version>
+    <license>MIT</license>
+    <licenseversion></licenseversion>
+    <repository>https://github.com/yjs/yjs</repository>
+    <copyrights>
+      <copyright>See LICENSES.txt</copyright>
+    </copyrights>
+  </library>
+  <library>
+    <location>thirdparty/build/fonts</location>
+    <name>Fonts of Excalidraw and KaTeX</name>
+    <description>Fonts of the whiteboard and of formulas</description>
+    <version>0.18.1</version>
+    <license>OFL</license>
+    <licenseversion>1.1</licenseversion>
+    <repository>https://github.com/excalidraw/excalidraw</repository>
+    <copyrights>
+      <copyright>See LICENSES.txt</copyright>
+    </copyrights>
+  </library>
+</libraries>

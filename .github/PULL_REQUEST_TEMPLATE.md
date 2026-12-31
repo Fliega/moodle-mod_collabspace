@@ -12,4 +12,4 @@
 - [ ] Tests added or updated
 - [ ] `CHANGELOG.md` updated
 - [ ] `UPGRADING.md` updated for changes to an API or the database
-- [ ] Language strings added to `lang/en/peercheck.php` in alphabetical order
+- [ ] Language strings added to `lang/en/collabspace.php` in alphabetical order

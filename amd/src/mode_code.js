@@ -227,6 +227,8 @@ export const create = async({host, toolbar, session, config, root, onMark}) => {
                     lib.basicSetup,
                     keymap.of([lib.commands.indentWithTab]),
                     ...languageOf(lib, file.language),
+                    // Python code is indented by four spaces, the editor would take two.
+                    lib.language.indentUnit.of(file.language === 'python' ? '    ' : '  '),
                     colours.of(theme()),
                     lib.yCollab(textOf(file.id), awareness, {undoManager}),
                     editable.of([EditorState.readOnly.of(!session.info.edit), EditorView.editable.of(session.info.edit)]),
