@@ -967,6 +967,8 @@ label.csp-choice input { position: absolute; top: 0.8rem; right: 0.8rem; margin:
 
     .csp-body { position: relative; flex-direction: column; }
     .csp-rail { flex-direction: row; justify-content: space-around; padding: 0.25rem; border-top: 1px solid var(--csp-line); border-left: 0; }
+    /* The button of the course index floats in this corner. */
+    .csp:not(.csp-embed, .csp-focus) .csp-rail { padding-left: 3.5rem; }
 
     .csp-panel {
         position: absolute;

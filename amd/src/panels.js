@@ -447,7 +447,7 @@ export default class Panels {
     peopleView() {
         const {session, config} = this;
         const here = new Map([[config.user, null]]);
-        session.peers.forEach((peer, client) => here.set(peer.user, client));
+        session.peers.forEach((peer, client) => peer.user !== config.user && here.set(peer.user, client));
         const person = (id, client) => {
             const data = session.people.get(id);
             return data

@@ -105,6 +105,8 @@ export const create = async({host, toolbar, session, config, root, onMark}) => {
     const {EditorView, keymap, Decoration} = lib.view;
     const files = doc.getMap('files');
     const editable = new Compartment();
+    const colours = new Compartment();
+    const theme = () => (isDark() ? lib.oneDark : []);
     const effect = StateEffect.define();
     const managers = new Map();
     let current = null;
@@ -142,7 +144,7 @@ export const create = async({host, toolbar, session, config, root, onMark}) => {
     });
     const redraw = () => view?.dispatch({effects: effect.of(null)});
 
-    const tabs = h('div.csp-tabs', {'role': 'tablist', 'aria-label': t('files')});
+    const tabs = h('div.csp-tabs', {'role': 'group', 'aria-label': t('files')});
     const editorHost = h('div.csp-code-editor');
     const output = h('div.csp-output-text', {'tabindex': '0', 'role': 'log', 'aria-label': t('output')});
     const input = h('textarea.form-control', {rows: 2, id: 'csp-stdin', spellcheck: 'false'});
@@ -201,7 +203,7 @@ export const create = async({host, toolbar, session, config, root, onMark}) => {
                     lib.basicSetup,
                     keymap.of([lib.commands.indentWithTab]),
                     ...languageOf(lib, file.language),
-                    ...(isDark() ? [lib.oneDark] : []),
+                    colours.of(theme()),
                     lib.yCollab(textOf(file.id), awareness, {undoManager}),
                     editable.of([EditorState.readOnly.of(!session.info.edit), EditorView.editable.of(session.info.edit)]),
                     field,
@@ -295,8 +297,7 @@ export const create = async({host, toolbar, session, config, root, onMark}) => {
                         'button',
                         {
                             'type': 'button',
-                            'role': 'tab',
-                            'aria-selected': String(file.id === current?.id),
+                            'aria-pressed': String(file.id === current?.id),
                             'click': () => open(file),
                             'dblclick': () => session.info.edit && rename(file)
                         },
@@ -443,6 +444,10 @@ export const create = async({host, toolbar, session, config, root, onMark}) => {
     files.observe(choose);
     awareness.on('change', () => drawTabs());
     choose();
+    new MutationObserver(() => view?.dispatch({effects: colours.reconfigure(theme())})).observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['data-bs-theme', 'class']
+    });
     return {
         element: editorHost,
         setEditable: value => {
@@ -519,7 +524,7 @@ export const create = async({host, toolbar, session, config, root, onMark}) => {
 export const createViewer = async({host}) => {
     const lib = await load('code');
     const {EditorView} = lib.view;
-    const tabs = h('div.csp-tabs', {'role': 'tablist', 'aria-label': t('files')});
+    const tabs = h('div.csp-tabs', {'role': 'group', 'aria-label': t('files')});
     const place = h('div.csp-code-editor');
     let chosen = null;
     let shown = '';
@@ -540,8 +545,7 @@ export const createViewer = async({host}) => {
                         'button',
                         {
                             'type': 'button',
-                            'role': 'tab',
-                            'aria-selected': String(entry === file),
+                            'aria-pressed': String(entry === file),
                             'click': () => {
                                 chosen = entry.id;
                                 show(...last);
