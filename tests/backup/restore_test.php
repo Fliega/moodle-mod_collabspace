@@ -29,6 +29,7 @@ global $CFG;
 require_once($CFG->dirroot . '/backup/util/includes/backup_includes.php');
 require_once($CFG->dirroot . '/backup/util/includes/restore_includes.php');
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\mod_collabspace\local\media::class)]
 /**
  * Tests of backup, restore and duplicating.
  *
@@ -39,7 +40,6 @@ require_once($CFG->dirroot . '/backup/util/includes/restore_includes.php');
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(\mod_collabspace\local\media::class)]
 final class restore_test extends workspace_testcase {
     /**
      * Copies the course.

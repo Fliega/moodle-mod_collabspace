@@ -143,11 +143,11 @@ class update {
                 break;
             case item::TYPE:
                 $kind = $reader->uint();
-                if ($kind > type::XMLTEXT) {
+                if ($kind > shared_type::XMLTEXT) {
                     throw new format_exception('Unknown shared type');
                 }
-                $named = $kind === type::ELEMENT || $kind === type::HOOK;
-                $item->content = new type($kind, $named ? $reader->string() : '', $item);
+                $named = $kind === shared_type::ELEMENT || $kind === shared_type::HOOK;
+                $item->content = new shared_type($kind, $named ? $reader->string() : '', $item);
                 break;
             case item::DOC:
                 $item->content = [$reader->string(), $reader->any()];
@@ -265,7 +265,7 @@ class update {
                 break;
             case item::TYPE:
                 $writer->uint($item->content->kind);
-                if ($item->content->kind === type::ELEMENT || $item->content->kind === type::HOOK) {
+                if ($item->content->kind === shared_type::ELEMENT || $item->content->kind === shared_type::HOOK) {
                     $writer->string($item->content->name);
                 }
                 break;

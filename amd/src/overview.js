@@ -133,7 +133,8 @@ export const init = id => {
         const list = rooms.filter(tests[filter]);
         grid.replaceChildren(...list.map(room => drawCard(room, config, spotlight)));
         if (!list.length) {
-            grid.append(h('p.csp-empty', {}, t(rooms.length ? 'nothingfound' : config.groups ? 'nogroups' : 'nobody')));
+            const none = config.groups ? 'nogroups' : 'nobody';
+            grid.append(h('p.csp-empty', {}, t(rooms.length ? 'nothingfound' : none)));
         }
         if (focused >= 0) {
             grid.querySelectorAll('a, button')[focused]?.focus();

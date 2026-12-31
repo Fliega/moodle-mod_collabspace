@@ -67,6 +67,10 @@ export default class Mesh {
      */
     meet() {
         [...this.links.keys()].filter(client => !this.session.peers.has(client)).forEach(client => this.close(client));
+        if (!this.session.info.edit && !this.session.config.facilitates) {
+            // The server does not list people who only watch, so nobody could answer them.
+            return;
+        }
         this.session.peers.forEach((peer, client) => {
             // Of two browsers, the one with the lower id starts.
             const mine = this.session.client < client;

@@ -24,7 +24,7 @@ namespace mod_collabspace\local\yjs;
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-class type {
+class shared_type {
     /** @var int List. */
     public const LIST = 0;
     /** @var int Map. */

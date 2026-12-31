@@ -19,7 +19,7 @@ namespace mod_collabspace\analytics;
 use mod_collabspace\local\board_svg;
 use mod_collabspace\local\room;
 use mod_collabspace\local\yjs\item;
-use mod_collabspace\local\yjs\type;
+use mod_collabspace\local\yjs\shared_type;
 
 /**
  * Who has written what in a workspace, and how closely people work together.
@@ -105,7 +105,7 @@ final class collaboration_graph {
         while ($type && $type->item) {
             $type = $type->item->parent;
         }
-        return $type instanceof type && ($type->name === 'prosemirror' || str_starts_with($type->name, 'codetext:'));
+        return $type instanceof shared_type && ($type->name === 'prosemirror' || str_starts_with($type->name, 'codetext:'));
     }
 
     /**

@@ -195,10 +195,34 @@ export const create = async({host, toolbar, session, config, root, onMark}) => {
                 extensions: [
                     // The undo of the shared text comes first, so that nobody undoes the work of others.
                     keymap.of([
-                        {key: 'Mod-z', run: () => (undoManager.undo(), true)},
-                        {key: 'Mod-y', run: () => (undoManager.redo(), true)},
-                        {key: 'Mod-Shift-z', run: () => (undoManager.redo(), true)},
-                        {key: 'Mod-Enter', run: () => (run(false), true)}
+                        {
+                            key: 'Mod-z',
+                            run: () => {
+                                undoManager.undo();
+                                return true;
+                            }
+                        },
+                        {
+                            key: 'Mod-y',
+                            run: () => {
+                                undoManager.redo();
+                                return true;
+                            }
+                        },
+                        {
+                            key: 'Mod-Shift-z',
+                            run: () => {
+                                undoManager.redo();
+                                return true;
+                            }
+                        },
+                        {
+                            key: 'Mod-Enter',
+                            run: () => {
+                                run(false);
+                                return true;
+                            }
+                        }
                     ]),
                     lib.basicSetup,
                     keymap.of([lib.commands.indentWithTab]),

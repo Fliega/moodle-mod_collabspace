@@ -31,7 +31,7 @@ class document {
     /** @var int[] Next clock of each client. */
     private array $state = [];
 
-    /** @var type[] Root types by name. */
+    /** @var shared_type[] Root types by name. */
     private array $roots = [];
 
     /** @var update[] Updates that wait for structs that have not arrived. */
@@ -59,10 +59,10 @@ class document {
      * A root type.
      *
      * @param string $name its name
-     * @return type
+     * @return shared_type
      */
-    public function root(string $name): type {
-        return $this->roots[$name] ??= new type(-1, $name);
+    public function root(string $name): shared_type {
+        return $this->roots[$name] ??= new shared_type(-1, $name);
     }
 
     /**
@@ -348,11 +348,11 @@ class document {
     /**
      * First item of a list or of the history of a key.
      *
-     * @param type $parent the type
+     * @param shared_type $parent the type
      * @param string|null $key the key, null for the list
      * @return item|null
      */
-    private function first(type $parent, ?string $key): ?item {
+    private function first(shared_type $parent, ?string $key): ?item {
         if ($key === null) {
             return $parent->start;
         }

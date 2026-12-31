@@ -62,6 +62,8 @@ export default class Session {
         this.saved = 0;
         this.tries = 0;
         this.failures = 0;
+        // Milliseconds the server needed for the last answer.
+        this.took = 0;
         this.active = 0;
         this.state = 'loading';
         this.timer = null;
@@ -257,7 +259,9 @@ export default class Session {
         this.planned = time;
         this.timer = setTimeout(() => {
             this.timer = null;
-            this.round().then(() => this.plan());
+            this.round()
+                .then(() => this.plan())
+                .catch(error => window.console.error(error));
         }, wait);
     }
 
@@ -265,7 +269,8 @@ export default class Session {
      * Time until the next exchange, depending on what happens.
      */
     plan() {
-        const base = this.config.interval;
+        // In a full lecture everybody asks less often, and a slow server gets three times the pause that it needs for an answer.
+        const base = Math.max(this.config.interval * Math.max(1, this.peers.size / 12), Math.min(20000, this.took * 3));
         if (this.state === 'refused') {
             return;
         }
@@ -274,7 +279,7 @@ export default class Session {
         } else if (this.more || this.outbox.length) {
             this.wake(50, true);
         } else if (this.pending.length) {
-            this.wake(this.tries ? 1500 : 450, true);
+            this.wake(Math.max(this.tries ? 1500 : 450, Math.min(5000, this.took)), true);
         } else if (document.hidden) {
             this.wake(12000, true);
         } else if (this.config.embed || !this.peers.size) {
@@ -283,7 +288,7 @@ export default class Session {
             this.wake(base * 2.5, true);
         } else {
             // While somebody works, the others should not wait long.
-            this.wake(Date.now() - this.active < 10000 ? Math.max(900, base * 0.6) : base, true);
+            this.wake(Date.now() - this.active < 10000 ? Math.max(900, this.took * 3, base * 0.6) : base, true);
         }
     }
 
@@ -339,6 +344,7 @@ export default class Session {
             this.sending = null;
         };
         let answer;
+        const start = Date.now();
         try {
             answer = await this.send({update: update ? toBase64(update) : '', relay, pastes, messages});
         } catch (error) {
@@ -348,6 +354,7 @@ export default class Session {
             return;
         }
         this.failures = 0;
+        this.took = Date.now() - start;
         if (answer.status === 'missing') {
             back();
             this.tries++;

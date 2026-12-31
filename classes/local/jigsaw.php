@@ -17,7 +17,7 @@
 namespace mod_collabspace\local;
 
 use mod_collabspace\local\yjs\item;
-use mod_collabspace\local\yjs\type;
+use mod_collabspace\local\yjs\shared_type;
 use mod_collabspace\local\yjs\update;
 
 /**
@@ -190,7 +190,7 @@ final class jigsaw {
             $names = [];
             foreach ((new render($source))->files() as $file) {
                 $id = 'u' . $source->userid() . '_' . \core_text::substr($file['id'], 0, 20);
-                $names['codetext:' . $file['id']] = new type(-1, 'codetext:' . $id);
+                $names['codetext:' . $file['id']] = new shared_type(-1, 'codetext:' . $id);
                 $short = \core_text::strtolower(preg_replace('/[^\p{L}\p{N}]+/u', '_', $name));
                 $builder->set($files, $id, (object)['name' => render::file_name($short . '_' . $file['name']),
                     'language' => $file['language'], 'order' => $order++]);

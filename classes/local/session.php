@@ -31,6 +31,9 @@ final class session {
     /** @var int[]|null User by client id. */
     private ?array $owners = null;
 
+    /** @var int People in the list of one browser. The answer would grow with the square of the class otherwise. */
+    private const MAXPEERS = 40;
+
     /**
      * Constructor.
      *
@@ -49,38 +52,49 @@ final class session {
      * Other browsers in the workspace and all people who have worked in it.
      *
      * @param int $client id of the own browser
+     * @param int $known number of authors the browser knows, their names are sent again only if there are more
      * @return array peers and people
      */
-    public function others(int $client): array {
+    public function others(int $client, int $known = -1): array {
         $this->owners ??= $this->room->owners();
         $peers = [];
         $users = array_values(array_unique($this->owners));
-        foreach ((new presence($this->room->id()))->entries() as $id => $entry) {
-            $users[] = $entry['user'];
-            if ($id === $client) {
-                continue;
-            }
+        $present = [];
+        $entries = (new presence($this->room->id()))->entries();
+        unset($entries[$client]);
+        if (count($entries) > self::MAXPEERS) {
+            // Teachers and people who write come first. Whoever sends a message for a direct connection is always in the list.
+            $weight = fn($entry) => ($entry['teacher'] ? 4 : 0) + ($entry['edit'] ? 1 : 0)
+                + (in_array($client, array_column($entry['out'], 'to'), true) ? 8 : 0);
+            uasort($entries, fn($a, $b) => $weight($b) <=> $weight($a));
+            $entries = array_slice($entries, 0, self::MAXPEERS, true);
+        }
+        foreach ($entries as $id => $entry) {
+            $present[] = $entry['user'];
             $messages = array_filter($entry['out'], fn($message) => $message['to'] === $client);
             $peers[] = ['client' => $id, 'user' => $entry['user'], 'edit' => $entry['edit'], 'teacher' => $entry['teacher'],
                 'state' => $entry['state'], 'messages' => array_values(array_map(fn($message) =>
                     ['number' => $message['number'], 'data' => $message['data']], $messages))];
         }
-        return ['peers' => $peers, 'people' => $this->people($users)];
+        $only = count($this->owners) > $known ? null : array_merge($present, [$this->access->userid]);
+        return ['peers' => $peers, 'people' => $this->people(array_merge($users, $present), $only)];
     }
 
     /**
      * Names, pictures and colours.
      *
      * @param int[] $userids the people, in the order that decides about the colours
+     * @param int[]|null $only leave out all others
      * @return array[]
      */
-    public function people(array $userids): array {
+    public function people(array $userids, ?array $only = null): array {
         global $DB, $PAGE;
         $userids = array_values(array_unique(array_merge($userids, [$this->access->userid])));
         $fields = \core_user\fields::for_userpic()->get_sql('', false, '', '', false)->selects;
-        $users = $DB->get_records_list('user', 'id', $userids, '', $fields . ', deleted');
+        $wanted = $only === null ? $userids : array_intersect($userids, $only);
+        $users = $DB->get_records_list('user', 'id', $wanted, '', $fields . ', deleted');
         $people = [];
-        foreach ($userids as $number => $userid) {
+        foreach ($wanted as $number => $userid) {
             $user = $users[$userid] ?? null;
             $person = ['id' => $userid, 'name' => get_string('deleteduser', 'mod_collabspace'), 'initials' => '?', 'picture' => '',
                 'colour' => $number % self::COLOURS];

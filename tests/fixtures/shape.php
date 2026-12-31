@@ -26,7 +26,7 @@
 
 use mod_collabspace\local\yjs\document;
 use mod_collabspace\local\yjs\item;
-use mod_collabspace\local\yjs\type;
+use mod_collabspace\local\yjs\shared_type;
 use mod_collabspace\local\yjs\undefined;
 
 /**
@@ -39,15 +39,15 @@ function mod_collabspace_plain(mixed $value): mixed {
     if ($value instanceof undefined) {
         return null;
     }
-    if (!$value instanceof type) {
+    if (!$value instanceof shared_type) {
         return $value;
     }
-    if ($value->kind === type::TEXT || $value->kind === type::XMLTEXT || $value->name === 'text') {
+    if ($value->kind === shared_type::TEXT || $value->kind === shared_type::XMLTEXT || $value->name === 'text') {
         return $value->text();
     }
     $values = array_map(mod_collabspace_plain(...), $value->values());
     ksort($values, SORT_STRING);
-    if ($value->kind === type::MAP || $value->name === 'map') {
+    if ($value->kind === shared_type::MAP || $value->name === 'map') {
         return (object)$values;
     }
     $children = [];
@@ -57,7 +57,7 @@ function mod_collabspace_plain(mixed $value): mixed {
             ...array_map(mod_collabspace_plain(...), $item->kind === item::ANY ? $item->content : [$item->content])
         );
     }
-    if ($value->kind === type::ELEMENT) {
+    if ($value->kind === shared_type::ELEMENT) {
         return ['name' => $value->name, 'attributes' => (object)$values, 'children' => $children];
     }
     return $children;

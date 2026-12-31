@@ -74,7 +74,10 @@ const shapesOf = map => {
     });
     return list.sort((a, b) => {
         const [x, y] = [String(a.index || ''), String(b.index || '')];
-        return x < y ? -1 : x > y ? 1 : a.id < b.id ? -1 : 1;
+        if (x === y) {
+            return a.id < b.id ? -1 : 1;
+        }
+        return x < y ? -1 : 1;
     });
 };
 

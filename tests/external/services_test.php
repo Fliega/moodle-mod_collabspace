@@ -18,6 +18,7 @@ namespace mod_collabspace\external;
 
 use core_external\external_api;
 use mod_collabspace\local\builder;
+use mod_collabspace\local\presence;
 use mod_collabspace\local\room;
 use mod_collabspace\tests\workspace_testcase;
 
@@ -81,6 +82,24 @@ final class services_test extends workspace_testcase {
         $this->assertTrue(json_decode($answer['info'])->edit);
         $this->sync($room, $this->users['ann'], ['client' => 501, 'leave' => true]);
         $this->assertSame([], $this->sync($room, $this->users['ben'], ['client' => 502])['peers']);
+    }
+
+    public function test_a_large_audience_stays_cheap(): void {
+        $room = $this->room($this->space(['groupmode' => NOGROUPS]));
+        $presence = new presence($room->id());
+        for ($i = 1; $i <= 60; $i++) {
+            $presence->announce(1000 + $i, ['user' => (int)$this->users['ben']->id, 'edit' => true, 'teacher' => $i === 60,
+                'state' => '', 'out' => $i === 59 ? [['to' => 501, 'data' => 'offer']] : []]);
+        }
+        $clients = array_column($this->sync($room, $this->users['ann'], ['client' => 501])['peers'], 'client');
+        $this->assertCount(40, $clients);
+        $this->assertSame([1059, 1060], array_slice($clients, 0, 2));
+
+        // Somebody who only watches gets the work, but is not in the list of the others.
+        $room = $this->room($this->space(['groupmode' => VISIBLEGROUPS]), 'cid');
+        $this->sync($room, $this->users['cid'], ['client' => 601]);
+        $this->assertSame([601], array_column($this->sync($room, $this->users['ann'], ['client' => 501])['peers'], 'client'));
+        $this->assertSame([], $this->sync($room, $this->users['cid'], ['client' => 601])['peers']);
     }
 
     /**

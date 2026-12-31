@@ -115,15 +115,19 @@ final class lib_test extends workspace_testcase {
     }
 
     public function test_pictures_are_only_for_people_who_see_the_workspace(): void {
+        global $PAGE;
         $space = $this->space();
         $room = $this->room($space);
         $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==');
         $name = local\media::save($room, (int)$this->users['ann']->id, $png);
+        // Each request has a page of its own, the login would otherwise change one that is already set up.
+        $PAGE = new \moodle_page();
         $this->setUser($this->users['cid']);
         $this->assertFalse((new access($space, (int)$this->users['cid']->id))->can_view($room));
         $args = [(string)$room->id(), $name];
         $cm = get_fast_modinfo($this->course)->get_cm($space->cm->id);
         $this->assertFalse(collabspace_pluginfile($this->course, $cm, $space->context, 'media', $args, false));
+        $PAGE = new \moodle_page();
         $this->setUser($this->users['ann']);
         $cm = get_fast_modinfo($this->course)->get_cm($space->cm->id);
         $other = [(string)$room->id(), str_repeat('a', 40) . '.png'];

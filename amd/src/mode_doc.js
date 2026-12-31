@@ -176,15 +176,15 @@ const authorMarks = (lib, fragment, doc, colourOf) => {
             }
             if (typeof type.toDelta === 'function' && !type.nodeName) {
                 for (let item = type._start; item; item = item.right) {
-                    if (!item.deleted && item.content.str !== undefined) {
-                        const colour = colourOf(item.id.client);
-                        if (colour !== null) {
-                            marks.push(
-                                lib.view.Decoration.inline(position, position + item.length, {class: `csp-by csp-c${colour}`})
-                            );
-                        }
-                        position += item.length;
+                    if (item.deleted || item.content.str === undefined) {
+                        continue;
                     }
+                    const colour = colourOf(item.id.client);
+                    if (colour !== null) {
+                        const look = {class: `csp-by csp-c${colour}`};
+                        marks.push(lib.view.Decoration.inline(position, position + item.length, look));
+                    }
+                    position += item.length;
                 }
             } else {
                 const node = position < doc.content.size ? doc.nodeAt(position) : null;
@@ -502,6 +502,11 @@ export const create = async({host, toolbar, session, config, root, onMark}) => {
         }
     ];
 
+    // Tells the editor that a key was dealt with, whatever the action returns.
+    const stop = action => event => {
+        action(event);
+        return true;
+    };
     const Shared = lib.core.Extension.create({
         name: 'shared',
         priority: 1000,
@@ -524,11 +529,9 @@ export const create = async({host, toolbar, session, config, root, onMark}) => {
                 state: {
                     init: () => DecorationSet.empty,
                     apply: (transaction, old, before, after) =>
-                        transaction.getMeta(marksKey)
+                        transaction.getMeta(marksKey) || (authors && transaction.docChanged)
                             ? drawMarks(after)
-                            : authors && transaction.docChanged
-                              ? drawMarks(after)
-                              : old.map(transaction.mapping, transaction.doc)
+                            : old.map(transaction.mapping, transaction.doc)
                 },
                 props: {
                     decorations: current => marksKey.getState(current),
@@ -576,10 +579,10 @@ export const create = async({host, toolbar, session, config, root, onMark}) => {
             })
         ],
         addKeyboardShortcuts: () => ({
-            'Mod-z': ({editor: target}) => (ysync.undo(target.state), true),
-            'Mod-y': ({editor: target}) => (ysync.redo(target.state), true),
-            'Mod-Shift-z': ({editor: target}) => (ysync.redo(target.state), true),
-            'Mod-k': () => (askLink(), true)
+            'Mod-z': stop(({editor: target}) => ysync.undo(target.state)),
+            'Mod-y': stop(({editor: target}) => ysync.redo(target.state)),
+            'Mod-Shift-z': stop(({editor: target}) => ysync.redo(target.state)),
+            'Mod-k': stop(() => askLink())
         })
     });
 

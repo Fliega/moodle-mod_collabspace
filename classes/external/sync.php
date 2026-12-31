@@ -110,12 +110,13 @@ class sync extends base {
         $presence = new presence($room->id());
         if ($params['leave']) {
             $presence->leave($params['client'], $access->userid);
-        } else {
+        } else if ($access->can_edit($room) || $access->facilitates()) {
+            // A class that only watches is not listed: 200 people would otherwise read and write the entries of all others.
             $presence->announce($params['client'], ['user' => $access->userid, 'edit' => $access->can_edit($room),
                 'teacher' => $access->facilitates(), 'state' => $params['state'], 'out' => $params['messages']]);
         }
         return ['status' => $result['status'], 'missing' => $missing] + $sync->pull($params['seq'])
-            + $session->others($params['client']) + $session->owners($params['owners'])
+            + $session->others($params['client'], $params['owners']) + $session->owners($params['owners'])
             + ['cards' => $session->cards($params['card']), 'info' => json_encode($session->info())];
     }
 

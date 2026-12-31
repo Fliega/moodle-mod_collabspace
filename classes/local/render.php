@@ -17,7 +17,7 @@
 namespace mod_collabspace\local;
 
 use mod_collabspace\local\yjs\item;
-use mod_collabspace\local\yjs\type;
+use mod_collabspace\local\yjs\shared_type;
 
 /**
  * Turns the state of a workspace into HTML, SVG, source code or plain text.
@@ -157,17 +157,18 @@ final class render {
     /**
      * HTML of the children of a node.
      *
-     * @param type $parent the node
+     * @param shared_type $parent the node
      * @param int $depth how deep it is
      * @return string
      */
-    private function nodes(type $parent, int $depth): string {
+    private function nodes(shared_type $parent, int $depth): string {
         $html = '';
         foreach ($parent->items() as $item) {
             if ($item->kind !== item::TYPE || $depth > self::MAXDEPTH) {
                 continue;
             }
-            $html .= $item->content->kind === type::XMLTEXT ? $this->text($item->content) : $this->node($item->content, $depth + 1);
+            $istext = $item->content->kind === shared_type::XMLTEXT;
+            $html .= $istext ? $this->text($item->content) : $this->node($item->content, $depth + 1);
         }
         return $html;
     }
@@ -175,11 +176,11 @@ final class render {
     /**
      * HTML of one node.
      *
-     * @param type $node the node
+     * @param shared_type $node the node
      * @param int $depth how deep it is
      * @return string
      */
-    private function node(type $node, int $depth): string {
+    private function node(shared_type $node, int $depth): string {
         $get = fn(string $key): string => self::scalar($node->get($key));
         $inner = fn(): string => $this->nodes($node, $depth);
         $align = in_array($get('textAlign'), ['center', 'right', 'justify'], true)
@@ -231,10 +232,10 @@ final class render {
     /**
      * HTML of a text with its formats.
      *
-     * @param type $text the text
+     * @param shared_type $text the text
      * @return string
      */
-    private function text(type $text): string {
+    private function text(shared_type $text): string {
         $html = '';
         $marks = [];
         foreach ($text->items() as $item) {

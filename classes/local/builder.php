@@ -17,7 +17,7 @@
 namespace mod_collabspace\local;
 
 use mod_collabspace\local\yjs\item;
-use mod_collabspace\local\yjs\type;
+use mod_collabspace\local\yjs\shared_type;
 use mod_collabspace\local\yjs\update;
 
 /**
@@ -38,7 +38,7 @@ final class builder {
     /** @var array Last item of each list, by object id of the type. */
     private array $last = [];
 
-    /** @var type[] Root types by name. */
+    /** @var shared_type[] Root types by name. */
     private array $roots = [];
 
     /**
@@ -66,22 +66,22 @@ final class builder {
      * A root type.
      *
      * @param string $name its name
-     * @return type
+     * @return shared_type
      */
-    public function root(string $name): type {
-        return $this->roots[$name] ??= new type(-1, $name);
+    public function root(string $name): shared_type {
+        return $this->roots[$name] ??= new shared_type(-1, $name);
     }
 
     /**
      * Adds an item.
      *
      * @param int $kind kind of the content
-     * @param type $parent where it goes
+     * @param shared_type $parent where it goes
      * @param string|null $key key of a map, null for the end of a list
      * @param int $length number of elements
      * @return item
      */
-    private function item(int $kind, type $parent, ?string $key, int $length = 1): item {
+    private function item(int $kind, shared_type $parent, ?string $key, int $length = 1): item {
         $clock = $this->clocks[$this->client] ?? 0;
         $item = new item($this->client, $clock, $length, $kind);
         $this->clocks[$this->client] = $clock + $length;
@@ -99,39 +99,39 @@ final class builder {
     /**
      * Sets a value of a map or an attribute of an element.
      *
-     * @param type $parent the map or element
+     * @param shared_type $parent the map or element
      * @param string $key the key
      * @param mixed $value the value
      */
-    public function set(type $parent, string $key, mixed $value): void {
+    public function set(shared_type $parent, string $key, mixed $value): void {
         $this->item(item::ANY, $parent, $key)->content = [$value];
     }
 
     /**
      * Adds a nested type.
      *
-     * @param type $parent where it goes
+     * @param shared_type $parent where it goes
      * @param int $kind kind of the type
      * @param string $name name of an element
-     * @return type
+     * @return shared_type
      */
-    private function nested(type $parent, int $kind, string $name = ''): type {
+    private function nested(shared_type $parent, int $kind, string $name = ''): shared_type {
         $item = $this->item(item::TYPE, $parent, null);
-        $item->content = new type($kind, $name, $item);
+        $item->content = new shared_type($kind, $name, $item);
         return $item->content;
     }
 
     /**
      * Adds an element with attributes and children.
      *
-     * @param type $parent where it goes
+     * @param shared_type $parent where it goes
      * @param string $name name of the node of the editor
      * @param array $attributes attributes by name
      * @param array $children texts, or arrays with name, attributes and children
-     * @return type the element
+     * @return shared_type the element
      */
-    public function element(type $parent, string $name, array $attributes = [], array $children = []): type {
-        $element = $this->nested($parent, type::ELEMENT, $name);
+    public function element(shared_type $parent, string $name, array $attributes = [], array $children = []): shared_type {
+        $element = $this->nested($parent, shared_type::ELEMENT, $name);
         foreach ($attributes as $key => $value) {
             $this->set($element, $key, $value);
         }
@@ -139,7 +139,7 @@ final class builder {
             if (is_array($child)) {
                 $this->element($element, $child[0], $child[1] ?? [], $child[2] ?? []);
             } else if ($child !== '') {
-                $this->text($this->nested($element, type::XMLTEXT), $child);
+                $this->text($this->nested($element, shared_type::XMLTEXT), $child);
             }
         }
         return $element;
@@ -148,10 +148,10 @@ final class builder {
     /**
      * Adds text at the end of a text type.
      *
-     * @param type $parent the text type
+     * @param shared_type $parent the text type
      * @param string $text the text
      */
-    public function text(type $parent, string $text): void {
+    public function text(shared_type $parent, string $text): void {
         if ($text !== '') {
             $this->item(item::STRING, $parent, null, item::text_length($text))->content = $text;
         }

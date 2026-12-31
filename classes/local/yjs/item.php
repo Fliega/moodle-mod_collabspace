@@ -66,8 +66,8 @@ class item {
     public ?item $left = null;
     /** @var item|null Right neighbour. */
     public ?item $right = null;
-    /** @var type|null The type this item is part of. */
-    public ?type $parent = null;
+    /** @var shared_type|null The type this item is part of. */
+    public ?shared_type $parent = null;
     /** @var bool True once it was deleted. */
     public bool $deleted = false;
 

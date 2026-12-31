@@ -157,10 +157,10 @@ export const toDocx = async(doc, config) => {
             }
         })
     );
+    const plainText = ({type, attrs, text}) => ({inlineMath: attrs?.latex, mention: '@' + attrs?.label})[type] || text || '';
     const run = node => {
         const marks = Object.fromEntries((node.marks || []).map(mark => [mark.type, mark.attrs || true]));
-        const text =
-            node.type === 'inlineMath' ? node.attrs.latex : node.type === 'mention' ? '@' + node.attrs.label : node.text || '';
+        const text = plainText(node);
         const part = new docx.TextRun({
             text,
             bold: Boolean(marks.bold),

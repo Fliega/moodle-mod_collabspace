@@ -25,7 +25,7 @@ require_once($CFG->dirroot . '/mod/collabspace/tests/fixtures/shape.php');
 
 #[\PHPUnit\Framework\Attributes\CoversClass(\mod_collabspace\local\yjs\document::class)]
 #[\PHPUnit\Framework\Attributes\CoversClass(\mod_collabspace\local\yjs\update::class)]
-#[\PHPUnit\Framework\Attributes\CoversClass(\mod_collabspace\local\yjs\type::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\mod_collabspace\local\yjs\shared_type::class)]
 #[\PHPUnit\Framework\Attributes\CoversClass(\mod_collabspace\local\yjs\item::class)]
 #[\PHPUnit\Framework\Attributes\CoversClass(\mod_collabspace\local\yjs\reader::class)]
 #[\PHPUnit\Framework\Attributes\CoversClass(\mod_collabspace\local\yjs\writer::class)]
@@ -34,7 +34,7 @@ require_once($CFG->dirroot . '/mod/collabspace/tests/fixtures/shape.php');
  *
  * @covers     \mod_collabspace\local\yjs\document
  * @covers     \mod_collabspace\local\yjs\update
- * @covers     \mod_collabspace\local\yjs\type
+ * @covers     \mod_collabspace\local\yjs\shared_type
  * @covers     \mod_collabspace\local\yjs\item
  * @covers     \mod_collabspace\local\yjs\reader
  * @covers     \mod_collabspace\local\yjs\writer

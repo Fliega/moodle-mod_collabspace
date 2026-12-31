@@ -18,7 +18,7 @@ namespace mod_collabspace\local;
 
 use mod_collabspace\local\yjs\document;
 use mod_collabspace\local\yjs\item;
-use mod_collabspace\local\yjs\type;
+use mod_collabspace\local\yjs\shared_type;
 use mod_collabspace\local\yjs\update;
 
 /**
@@ -112,11 +112,11 @@ final class zones {
     /**
      * Role of a section.
      *
-     * @param type $type any node
+     * @param shared_type $type any node
      * @return string|null null if it is no section with a role
      */
-    private static function role(type $type): ?string {
-        $role = $type->kind === type::ELEMENT && $type->name === 'zone' ? render::scalar($type->get('role')) : '';
+    private static function role(shared_type $type): ?string {
+        $role = $type->kind === shared_type::ELEMENT && $type->name === 'zone' ? render::scalar($type->get('role')) : '';
         return $role === '' ? null : $role;
     }
 
@@ -148,7 +148,7 @@ final class zones {
             if (self::role($type) !== null) {
                 return true;
             }
-            foreach ($type->kind === type::ELEMENT ? $type->items() : [] as $child) {
+            foreach ($type->kind === shared_type::ELEMENT ? $type->items() : [] as $child) {
                 if ($child->kind === item::TYPE) {
                     $open[] = $child->content;
                 }

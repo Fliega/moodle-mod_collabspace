@@ -344,13 +344,13 @@ class Workspace {
     }
 
     /**
-     * Shows what somebody has to know at the moment.
+     * Says why changes are not saved at the moment.
+     *
+     * @param {Function} add shows a line, gets its kind, the text and buttons
      */
-    drawBanners() {
+    connectionBanner(add) {
         const {session, config} = this;
-        const {info, state} = session;
-        const list = [];
-        const add = (kind, text, ...more) => list.push(h(`div.csp-banner.csp-banner-${kind}`, {}, h('span', {}, text), more));
+        const {state} = session;
         if (state === 'offline') {
             add('warning', t('offline_text'));
         } else if (state === 'ended') {
@@ -391,6 +391,17 @@ class Workspace {
                 )
             );
         }
+    }
+
+    /**
+     * Shows what somebody has to know at the moment.
+     */
+    drawBanners() {
+        const {session, config} = this;
+        const {info} = session;
+        const list = [];
+        const add = (kind, text, ...more) => list.push(h(`div.csp-banner.csp-banner-${kind}`, {}, h('span', {}, text), more));
+        this.connectionBanner(add);
         if (config.template) {
             this.banners.replaceChildren(...list);
             return;
@@ -487,6 +498,15 @@ class Workspace {
     }
 
     /**
+     * Opens the workspace of the group.
+     */
+    async openGroup() {
+        const body = h('p', {}, t('together_text'));
+        await dialog({host: this.root, title: t('together_now'), close: t('open'), body});
+        window.location.assign(`${M.cfg.wwwroot}/mod/collabspace/view.php?id=${this.config.cmid}`);
+    }
+
+    /**
      * Handles a changed state of the workspace.
      *
      * @param {object} info the state
@@ -495,11 +515,7 @@ class Workspace {
         if (info.phase !== this.phase) {
             // The group phase has begun: the page opens the workspace of the group.
             this.phase = info.phase;
-            dialog({host: this.root, title: t('together_now'), close: t('open'), body: h('p', {}, t('together_text'))}).then(
-                () => {
-                    window.location.assign(`${M.cfg.wwwroot}/mod/collabspace/view.php?id=${this.config.cmid}`);
-                }
-            );
+            this.openGroup();
         }
         if (info.edit !== this.edit) {
             this.edit = info.edit;
