@@ -37,8 +37,7 @@ each new feature and each fixed bug.
 ## Libraries
 
 The editors are bundled into `thirdparty/build`. How to update them is described in
-[thirdparty/readme_moodle.txt](thirdparty/readme_moodle.txt), and how the parts of the plugin work together in the
-[developer guide](docs/DEVELOPER.md).
+[thirdparty/readme_moodle.txt](thirdparty/readme_moodle.txt).
 
 ## License
 

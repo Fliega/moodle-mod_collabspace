@@ -10,4 +10,4 @@ First release. Nothing to upgrade.
 
 - Classes in `classes/local` are internal and can change in any release.
 - The names inside of the shared document (`prosemirror`, `elements`, `files`, `codetext:<id>`, `comments`) are stored in the
-  database and stay the same. See the [developer guide](docs/DEVELOPER.md).
+  database and stay the same.
