@@ -1,5 +1,13 @@
-// Runs code of students. This file is started as a worker inside of a sandboxed frame without network and without the
-// origin of the site. The page hands over the files of Pyodide, because the frame cannot load them.
+/**
+ * Runs code of students. This file is started as a worker inside of a sandboxed frame without network and without the origin of
+ * the site. The page hands over the files of Pyodide, because the frame cannot load them.
+ *
+ * @package    mod_collabspace
+ * @copyright  2026 Fliega {@link http://fliega.com}
+ * @author     Fliega
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
 import {loadPyodide} from 'pyodide/pyodide.mjs';
 
 const MAXOUTPUT = 100000;

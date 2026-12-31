@@ -68,11 +68,11 @@ No further server is needed. All changes go through Moodle and are stored in its
 | PHP | 8.1 or later, as required by the Moodle release |
 | Databases | PostgreSQL, MariaDB and MySQL (tested) |
 | Browsers | Current versions of Chrome, Edge, Firefox and Safari |
-| Release | 1.0.0 (stable) |
+| Release | 1.0.1 (stable) |
 
 ## Quality
 
-Figures of version 1.0.0, measured in December 2026.
+Figures of version 1.0.1. The trials were made with 1.0.0, which has the same code.
 
 | What | How much |
 | --- | --- |

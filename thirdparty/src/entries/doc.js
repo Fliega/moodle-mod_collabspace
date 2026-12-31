@@ -1,4 +1,12 @@
-// TipTap editor and the extensions of the document mode.
+/**
+ * TipTap editor and the extensions of the document mode.
+ *
+ * @package    mod_collabspace
+ * @copyright  2026 Fliega {@link http://fliega.com}
+ * @author     Fliega
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
 import * as core from '@tiptap/core';
 import StarterKit from '@tiptap/starter-kit';
 import {TableKit} from '@tiptap/extension-table';

@@ -73,7 +73,7 @@ If switched on in an activity, a group can ask for a question that helps it on. 
 
 ### Tests
 
-Version 1.0.0 was checked with 119 unit tests on Moodle 4.5 and 5.3 (PostgreSQL, MariaDB and MySQL), 7 browser scenarios with accessibility checks, and a trial with 200 learners in one workspace. These figures do not replace a trial on your own site.
+Version 1.0.1 was checked with 119 unit tests on Moodle 4.5 and 5.3 (PostgreSQL, MariaDB and MySQL), 7 browser scenarios with accessibility checks, and a trial with 200 learners in one workspace. These figures do not replace a trial on your own site.
 
 ## Tags
 
