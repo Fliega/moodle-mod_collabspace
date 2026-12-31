@@ -1,5 +1,13 @@
-// Makes documents with random edits of several people, to compare the PHP code with Yjs.
-// Usage: node fixtures.mjs <number> <file>; node fixtures.mjs check <file with results of PHP>
+/**
+ * Makes documents with random edits of several people, to compare the PHP code with Yjs. Usage: node fixtures.mjs <number>
+ * <file>; node fixtures.mjs check <file with results of PHP>
+ *
+ * @package    mod_collabspace
+ * @copyright  2026 Fliega {@link http://fliega.com}
+ * @author     Fliega
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
 import * as Y from 'yjs';
 import {readFileSync, writeFileSync} from 'node:fs';
 

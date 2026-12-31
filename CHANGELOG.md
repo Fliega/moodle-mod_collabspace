@@ -3,6 +3,12 @@
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [1.0.1] - 2026-12-31
+
+### Changed
+
+- Templates, styles and build scripts name author, copyright and license, like the other files.
+
 ## [1.0.0] - 2026-12-31
 
 First release.
@@ -23,4 +29,5 @@ First release.
 - Export as PDF, Word, web page, Markdown, PNG, SVG and source code
 - Templates, completion by amount of work, global search, backup and restore, course reset and privacy support
 
+[1.0.1]: https://github.com/Fliega/moodle-mod_collabspace/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/Fliega/moodle-mod_collabspace/releases/tag/v1.0.0

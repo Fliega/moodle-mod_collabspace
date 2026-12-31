@@ -1,4 +1,12 @@
-// CodeMirror 6 with the languages of the code lab.
+/**
+ * CodeMirror 6 with the languages of the code lab.
+ *
+ * @package    mod_collabspace
+ * @copyright  2026 Fliega {@link http://fliega.com}
+ * @author     Fliega
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
 import {basicSetup} from 'codemirror';
 import * as state from '@codemirror/state';
 import * as view from '@codemirror/view';

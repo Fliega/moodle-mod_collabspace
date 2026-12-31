@@ -1,3 +1,12 @@
+/**
+ * Styles of CollabSpace.
+ *
+ * @package    mod_collabspace
+ * @copyright  2026 Fliega {@link http://fliega.com}
+ * @author     Fliega
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
 /* Colours of people. The same values are in amd/src/lib.js. */
 .csp-c0 {
     --csp-person: #2563eb;
