@@ -52,7 +52,7 @@ None is needed, and none is used by default. An administrator can choose a STUN 
 
 ### Privacy
 
-Work, history, comments, contributions, grades and receipts are stored in Moodle. The Privacy API covers export and deletion. After a deletion the common work of the group stays, without the name of the person. Learners should know that the history of their work can be replayed. Voices are not recorded. Code of students runs in a protected frame of the browser without access to the network or the account.
+Work, history, comments, contributions, grades and receipts are stored in Moodle. The Privacy API covers export and deletion. After a deletion the common work of the group stays, without the name of the person. Learners should know that the history of their work can be replayed. With direct connections, people in the same workspace can learn the network address of each other. Voices are not recorded. Code of students runs in a protected frame of the browser without access to the network or the account.
 
 ### Optional tutor
 
