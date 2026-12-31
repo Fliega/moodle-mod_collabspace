@@ -170,7 +170,7 @@ with axe cover the main pages. They do not replace a review by people who use as
 
 - Questions, bug reports and feature requests: [SUPPORT.md](SUPPORT.md)
 - Security problems: [SECURITY.md](SECURITY.md)
-- Development and pull requests: [CONTRIBUTING.md](CONTRIBUTING.md), [developer guide](docs/DEVELOPER.md)
+- Development and pull requests: [CONTRIBUTING.md](CONTRIBUTING.md)
 - Tests: [test plan](docs/TEST_PLAN.md)
 - Version history: [CHANGELOG.md](CHANGELOG.md)
 
