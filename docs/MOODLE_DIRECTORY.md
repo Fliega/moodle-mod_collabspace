@@ -6,74 +6,64 @@ CollabSpace: group documents, whiteboard, code lab
 
 ## Short summary
 
-Real-time group work as a Moodle activity: shared document, whiteboard or code lab for each group, with class view, replay, contributions, rubric grading and offline work. No further server needed. For Moodle 4.5 to 5.3.
+Group work in real time as a Moodle activity: a shared document, whiteboard or code lab for each group. Teachers follow all groups, replay how the work came about and grade it. No extra server needed. For Moodle 4.5 to 5.3.
 
 ## Description
 
-CollabSpace gives each group of a Moodle course a workspace in which all members write, draw or program at the same time. Students see the cursors of the others, comment on passages and go on working without a connection. Teachers see all groups on one page, can replay how the work came about, and grade it in Moodle.
+There are four names on the lab report. One of the four comes to see you and says that they wrote it alone. The report was made in an online document you have no access to, so all you can do is listen.
 
-It is a single activity without dependencies. All changes are stored in the database of your Moodle site, and all libraries come with the plugin.
+CollabSpace moves this work into Moodle. It is an activity for group work: each group of the course gets one workspace, everybody writes, draws or programs in it at the same time, and the teacher can see afterwards how it came about.
 
-### Three kinds of workspace
+**One lab report, start to finish**
 
-- Document: headings, tables, checklists, pictures and LaTeX formulas. Mention somebody with @.
-- Whiteboard: shapes, arrows, handwriting and pictures, for diagrams, sketches and mind maps.
-- Code lab: Python, JavaScript and web pages run in the browser, also with unit tests.
+You add a CollabSpace, choose Document and the template Lab report with roles. The sections belong to roles. A person can write in their own section, and read and comment on the others. The document saves itself.
 
-### For students
+During the lesson you keep the class view open. It has a card for each group. A group is called stuck when somebody is there but nothing has changed for five minutes. That is the table you walk to.
 
-- See who is present and what the others are working on.
-- Undo only your own changes, name a version, and see who wrote what.
-- Download the result as PDF, Word file, web page, Markdown, picture or source file.
-- Keep working when the network fails. Changes are sent when it is back.
-- Hold a button to talk to the people in the same workspace.
+After the deadline you open the replay and move the slider. Each author has a colour, and you watch the text grow. Below it are the shares of each person and all texts of 250 characters or more that arrived in one piece. Then you grade, with points, a scale, a rubric or a marking guide, for the whole group or for one person.
 
-### For teachers
+**Does the replay prove who did the work?**
 
-- Give each section of a report to a role, such as Methodology or Data analysis. Others can read and comment on it, but not change it.
-- Let everybody work alone first, and bring the drafts together in the workspace of the group (jigsaw).
-- Follow all groups in the class view, with a preview, the people present and groups that are stuck.
-- Show the workspace of one group to everybody, with a laser pointer.
-- Replay the history, and see the share of each person, who worked together, and large insertions.
-- Grade with points, scale, rubric or marking guide, for one person or the whole group, with comments on a passage.
-- Let groups hand in: a receipt with a checksum is stored, and each member can get a PDF in an assignment.
-- Start from templates for a lab report, paper review, system diagram, mind map or pair programming.
+No, and please do not use it that way. A long insertion can be somebody's own draft. The person who typed little may have had the idea. It gives you something concrete to talk about. Tell your students before they start that you can replay the work.
 
-### For administrators
+**The other two kinds**
 
-- Works after the installation without any setting. Cron has to run.
-- Direct connections between browsers make the exchange faster. They can be switched off.
-- Limits for the size of workspaces, for the history and for the tutor.
-- Backup and restore, course reset, completion, global search and separate groups are supported.
+The whiteboard has shapes, arrows and handwriting. The code lab runs Python, JavaScript and web pages in the browser, also with unit tests. Python comes with its standard library only, so there is no NumPy. Choose the kind of workspace carefully, because it is fixed once somebody has opened the activity.
 
-### Outside services
+You can also let everybody write alone first and bring the drafts together later. This works well when each member of a group has read a different paper.
 
-None is needed, and none is used by default. An administrator can choose a STUN server (stun.cloudflare.com, stun.l.google.com or an own one), so that browsers in different networks can connect directly. Such a server learns the network addresses of the people, not the content. The optional tutor uses the AI provider that is set up in Moodle.
+**When the wifi drops**
 
-### Privacy
+People go on writing. The changes stay in the browser and are sent when the workspace is opened there again. What arrives after the closing time is refused.
 
-Work, history, comments, contributions, grades and receipts are stored in Moodle. The Privacy API covers export and deletion. After a deletion the common work of the group stays, without the name of the person. Learners should know that the history of their work can be replayed. With direct connections, people in the same workspace can learn the network address of each other. Voices are not recorded. Code of students runs in a protected frame of the browser without access to the network or the account.
+**For the administrator**
 
-### Optional tutor
+It needs no other plugin and no collaboration server. The ZIP is about 10 MB, mostly Python. Cron has to run every minute. If the course has an Assignment, you can link it, and each member gets the handed-in work there as a PDF; that is optional.
 
-If switched on in an activity, a group can ask for a question that helps it on. The text of the workspace is sent to the AI provider of your site, without the names of the authors. The tutor is told to ask questions and not to give solutions. It is a language model and can be wrong.
+Open pages ask Moodle for news about every two seconds, less often in large rooms. Plan with half a request per second for each learner, which makes about 60 per second for 120 people. In my trial with 200 test learners in one room, no request failed.
 
-### Setting up
+Browsers in the same network can also connect to each other directly. This is faster and is needed for push-to-talk, which also requires HTTPS. Then people in a workspace can find out each other's network address. You can switch it off under Site administration > Plugins > Activity modules > CollabSpace.
 
-1. Install the plugin and create groups in the course.
-2. Add a CollabSpace activity, choose document, whiteboard or code lab, and a template.
-3. Open the class view to see the groups at work.
+**Not tried, not possible**
 
-### Limits
+I have not tested it on Safari or iPads, nor voice between different networks. Drawing needs a mouse, pen or finger. The Moodle app opens the activity in the browser.
 
-- In rooms with many people, changes of others can take a few seconds to appear.
-- Voice needs HTTPS and a direct connection.
-- Python comes with its standard library only.
-- In the Moodle App the activity opens in the browser.
+**Where the work is kept**
 
-### Tests
+Texts, drawings, history, comments and grades are in your Moodle database. If somebody asks for deletion, the common work stays without their name. Voices are not recorded.
 
-Version 1.0.1 was checked with 119 unit tests on Moodle 4.5 and 5.3 (PostgreSQL, MariaDB and MySQL), 7 browser scenarios with accessibility checks, and a trial with 200 learners in one workspace. These figures do not replace a trial on your own site.
+Two things can involve an outside service, and both are off at first: a connection server for direct connections between networks, and a tutor that asks the group questions. The tutor sends the text of the workspace to the AI provider of your site.
+
+## Pictures
+
+The first picture is the header drawing of the README as a still PNG. The others are screenshots of a running Moodle, in this order:
+
+1. CollabSpace. Lena, Noah and Amira write at the same time in one lab report, each in the section of their role. A slider below replays the twelve steps in the colours of the three.
+2. A lab report written by a group: each section belongs to certain people, the cursor of a second author is visible, and the list on the right shows who is here.
+3. The whiteboard of a group with a sketch of a system: client, gateway, service, cache and database, and the pointer of another student.
+4. The code editor of a group: a Python function on the left, the result of the tests on the right, four of four passed.
+5. The class view for teachers: every group at a glance with its text, who is present, who wrote how much, and who has handed in.
+6. The replay of a document: a slider goes back in time and colours show who wrote which sentence.
 
 ## Tags
 
