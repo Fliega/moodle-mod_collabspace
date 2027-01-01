@@ -235,7 +235,7 @@ export const ago = seconds => {
  * @param {*} options.body content
  * @param {string} options.confirm text of the button that confirms
  * @param {boolean} options.danger true for a red button
- * @param {Function} options.check returns false to keep the dialog open
+ * @param {Function} options.check returns false to keep the dialog open, or a text that says what is wrong
  * @param {HTMLElement} options.host element for the content
  * @param {string} options.close label of the button that closes it
  * @return {Promise<boolean>} true if it was confirmed
@@ -243,10 +243,21 @@ export const ago = seconds => {
 export const dialog = ({title, body, confirm, danger = false, check = null, host = null, close = null}) =>
     new Promise(resolve => {
         let answer = false;
+        let busy = false;
+        const fault = h('p.alert.alert-danger', {role: 'alert', hidden: true});
         const id = 'csp-dialog-' + Math.random().toString(36).slice(2);
         const submit = async event => {
             event.preventDefault();
-            if (check && (await check()) === false) {
+            if (busy) {
+                return;
+            }
+            // While the check saves something, a second press of Enter must not save it again.
+            busy = true;
+            const result = check ? await check() : true;
+            busy = false;
+            fault.textContent = typeof result === 'string' ? result : '';
+            fault.hidden = !fault.textContent;
+            if (result === false || !fault.hidden) {
                 return;
             }
             answer = true;
@@ -260,6 +271,7 @@ export const dialog = ({title, body, confirm, danger = false, check = null, host
                 {submit},
                 h('h2.csp-h', {id}, title),
                 h('div.csp-dialog-body', {}, body),
+                fault,
                 h(
                     'div.csp-dialog-buttons',
                     {},
@@ -369,7 +381,11 @@ export const load = (name, styles = false) => {
                     type: 'module',
                     src: `${library.base}${name}.js?v=${library.version}`,
                     load: () => resolve(window.modCollabspaceLib[name]),
-                    error: () => reject(new Error(t('loadfailed')))
+                    error: () => {
+                        // The next try loads it again, for example the library for Word files after an outage.
+                        delete loaded[name];
+                        reject(new Error(t('loadfailed')));
+                    }
                 })
             );
         });
@@ -390,10 +406,121 @@ export class RequestError extends Error {
     }
 }
 
-const ENDED = ['servicerequireslogin', 'invalidsesskey', 'requireloginerror', 'sitepolicynotagreed', 'forcepasswordchangenotice'];
+const ENDED = ['servicerequireslogin', 'invalidsesskey', 'sitepolicynotagreed', 'forcepasswordchangenotice'];
+
+// The server could not do it at this moment. The same request can work a little later.
+const PASSING = [
+    'busy',
+    'dbconnectionfailed',
+    'dmlreadexception',
+    'dmltransactionexception',
+    'dmlwriteexception',
+    'sessioncannotobtainlock',
+    'sessionwaiterr'
+];
+
+/** @type {number} Milliseconds until a request counts as lost. */
+const LIMIT = 20000;
 
 /**
- * Calls a web service. Unlike core/ajax it has a time limit and tells an outage from an ended session.
+ * Loads an address, but does not wait for ever.
+ *
+ * @param {string} address where
+ * @param {object} options as for fetch
+ * @param {Function} read reads the answer, which counts towards the time as well
+ * @param {number} limit milliseconds until giving up
+ * @return {Promise<*>}
+ */
+export const request = async(address, options, read, limit = LIMIT) => {
+    const stop = new AbortController();
+    const timer = setTimeout(() => stop.abort(), limit);
+    try {
+        return await read(await fetch(address, {credentials: 'same-origin', signal: stop.signal, ...options}));
+    } finally {
+        clearTimeout(timer);
+    }
+};
+
+let renewing = null;
+
+/**
+ * After a new login in another tab: takes over the new session key.
+ *
+ * It counts only if the same person is logged in again: at a shared computer nothing may be sent in the name of the next one.
+ *
+ * @param {string} used key of the request that was refused
+ * @return {Promise<boolean>} false if there is no new key
+ */
+const renewSession = async used => {
+    if (M.cfg.sesskey !== used) {
+        // Another request was refused at the same moment and was quicker.
+        return true;
+    }
+    const look = async() => {
+        try {
+            const page = await request(window.location.href, {}, response => response.text());
+            const key = page.match(/"sesskey":"([^"]+)"/)?.[1];
+            const user = page.match(/"userId":"?(\d+)/)?.[1];
+            if (key && key !== used && Number(user) === Number(M.cfg.userId)) {
+                M.cfg.sesskey = key;
+                return true;
+            }
+        } catch (error) {
+            return false;
+        }
+        return false;
+    };
+    renewing =
+        renewing ||
+        look().finally(() => {
+            renewing = null;
+        });
+    return renewing;
+};
+
+/**
+ * Sends one request to a web service.
+ *
+ * @param {string} method name of the web service
+ * @param {object} args parameters
+ * @param {number} timeout milliseconds until giving up
+ * @param {boolean} keepalive true to finish it after the page was left
+ * @return {Promise<object>}
+ */
+const send = async(method, args, timeout, keepalive) => {
+    let answer = null;
+    try {
+        answer = await request(
+            `${M.cfg.wwwroot}/lib/ajax/service.php?sesskey=${M.cfg.sesskey}&info=${method}`,
+            {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify([{index: 0, methodname: method, args}]),
+                keepalive
+            },
+            response => (response.ok ? response.json() : null),
+            timeout
+        );
+    } catch (error) {
+        answer = null;
+    }
+    const first = Array.isArray(answer) ? answer[0] : answer;
+    if (first?.error) {
+        const {errorcode, message} = first.exception || first;
+        if (ENDED.includes(errorcode)) {
+            throw new RequestError('ended', t('ended'));
+        }
+        throw new RequestError(PASSING.includes(errorcode) ? 'offline' : 'refused', message || first.error);
+    }
+    if (!first || !('data' in first)) {
+        throw new RequestError('offline', t('noconnection'));
+    }
+    return first.data;
+};
+
+/**
+ * Calls a web service. Unlike core/ajax it has a time limit and tells an outage from an ended session. After a new login in
+ * another tab it goes on with the new session: a request without a session was not carried out, so it can be sent again.
  *
  * @param {string} method name of the web service
  * @param {object} args parameters
@@ -402,34 +529,16 @@ const ENDED = ['servicerequireslogin', 'invalidsesskey', 'requireloginerror', 's
  * @param {boolean} options.keepalive true to finish it after the page was left
  * @return {Promise<object>}
  */
-export const call = async(method, args, {timeout = 20000, keepalive = false} = {}) => {
-    const stop = new AbortController();
-    const timer = setTimeout(() => stop.abort(), timeout);
-    let answer;
+export const call = async(method, args, {timeout = LIMIT, keepalive = false} = {}) => {
+    const used = M.cfg.sesskey;
     try {
-        const response = await fetch(`${M.cfg.wwwroot}/lib/ajax/service.php?sesskey=${M.cfg.sesskey}&info=${method}`, {
-            method: 'POST',
-            headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify([{index: 0, methodname: method, args}]),
-            credentials: 'same-origin',
-            signal: stop.signal,
-            keepalive
-        });
-        answer = response.ok ? await response.json() : null;
+        return await send(method, args, timeout, keepalive);
     } catch (error) {
-        answer = null;
-    } finally {
-        clearTimeout(timer);
+        if (error.kind !== 'ended' || keepalive || !(await renewSession(used))) {
+            throw error;
+        }
+        return send(method, args, timeout, keepalive);
     }
-    if (!answer) {
-        throw new RequestError('offline', t('noconnection'));
-    }
-    const first = Array.isArray(answer) ? answer[0] : answer;
-    if (first && first.error) {
-        const {errorcode, message} = first.exception || first;
-        throw new RequestError(ENDED.includes(errorcode) ? 'ended' : 'refused', message || first.error);
-    }
-    return first.data;
 };
 
 /**
@@ -444,31 +553,9 @@ export const attempt = async(method, args, options) => {
     try {
         return await call(method, args, options);
     } catch (error) {
-        toast(error.kind === 'ended' ? t('ended') : error.message, 'danger');
+        toast(error.message, 'danger');
         return null;
     }
-};
-
-/**
- * After a new login in another tab: takes over the new session key.
- *
- * @param {number} userid the person who was logged in
- * @return {Promise<boolean>} false as long as nobody or somebody else is logged in
- */
-export const renewSession = async userid => {
-    try {
-        const response = await fetch(window.location.href, {credentials: 'same-origin'});
-        const page = await response.text();
-        const key = page.match(/"sesskey":"([^"]+)"/);
-        const user = page.match(/"userId":"?(\d+)/);
-        if (key && user && Number(user[1]) === userid) {
-            M.cfg.sesskey = key[1];
-            return true;
-        }
-    } catch (error) {
-        return false;
-    }
-    return false;
 };
 
 /**

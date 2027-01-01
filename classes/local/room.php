@@ -363,7 +363,8 @@ final class room {
         }
         // A small group has more roles than people: everybody gets several, so that no section stays closed.
         foreach (array_keys(array_filter($map, fn($holders) => !$holders)) as $number => $name) {
-            if ($people && !isset($stored[$name])) {
+            // Empty on purpose stays empty. But if the holders have left the group, somebody else has to take over.
+            if ($people && (!isset($stored[$name]) || $stored[$name])) {
                 $map[$name][] = $people[$number % count($people)];
             }
         }

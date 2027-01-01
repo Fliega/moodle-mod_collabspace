@@ -121,7 +121,8 @@ export const init = id => {
         });
         if (answer) {
             rooms.forEach(entry => {
-                entry.shown = entry === room && !room.shown;
+                // The list can have been loaded anew in the meantime, so the entries are other objects than the one of the button.
+                entry.shown = entry.room === room.room && !room.shown;
             });
             draw();
         }
@@ -206,24 +207,35 @@ export const init = id => {
     draw();
 
     let failures = 0;
+    let timer = null;
+    let busy = false;
+    let ended = false;
     const renew = async() => {
+        if (busy) {
+            return;
+        }
+        clearTimeout(timer);
+        busy = true;
         if (!document.hidden) {
             try {
                 rooms = JSON.parse((await call('mod_collabspace_overview', {cmid: config.cmid})).rooms);
                 failures = 0;
+                ended = false;
                 state.textContent = '';
                 draw();
             } catch (error) {
                 failures++;
+                ended = error.kind === 'ended';
                 state.textContent = error.message;
-                if (error.kind === 'ended') {
-                    state.textContent = t('ended');
-                    return;
-                }
             }
         }
-        setTimeout(renew, Math.min(60000, PAUSE * 2 ** Math.min(failures, 3)));
+        busy = false;
+        if (!ended) {
+            // After the login has ended, requests from here would disturb the new login in another tab or window.
+            timer = setTimeout(renew, Math.min(60000, PAUSE * 2 ** Math.min(failures, 3)));
+        }
     };
-    setTimeout(renew, PAUSE);
-    document.addEventListener('visibilitychange', () => !document.hidden && draw());
+    timer = setTimeout(renew, PAUSE);
+    document.addEventListener('visibilitychange', () => !document.hidden && renew());
+    window.addEventListener('focus', () => ended && renew());
 };

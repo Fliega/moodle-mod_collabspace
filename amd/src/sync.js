@@ -24,7 +24,7 @@
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-import {call, COLOURS, fromBase64, renewSession, toBase64} from 'mod_collabspace/lib';
+import {call, COLOURS, fromBase64, toBase64} from 'mod_collabspace/lib';
 import Store from 'mod_collabspace/store';
 
 /** Origin of changes that did not happen on this page. */
@@ -145,7 +145,7 @@ export default class Session {
         do {
             // Everything has to be there before somebody may write.
             await this.round();
-            if (this.state === 'offline' || this.state === 'ended') {
+            if (this.failures) {
                 throw new Error(this.state);
             }
         } while (this.more);
@@ -153,6 +153,8 @@ export default class Session {
             await this.recover(left);
         }
         document.addEventListener('visibilitychange', () => this.wake(document.hidden ? 2000 : 0));
+        // Two windows side by side: this one was never hidden while somebody logged in again in the other one.
+        window.addEventListener('focus', () => this.state === 'ended' && this.wake(0));
         window.addEventListener('online', () => this.wake(0));
         window.addEventListener('pagehide', () => this.leave());
         window.addEventListener('pageshow', event => {
@@ -182,10 +184,12 @@ export default class Session {
                     continue;
                 }
                 await this.store.forget(key);
-                this.recovered = answer.status === 'saved';
+                this.recovered = this.recovered || answer.status === 'saved';
+                this.lost = this.lost || answer.status === 'refused';
                 this.take(answer);
             } catch (error) {
                 if (error.kind === 'refused') {
+                    this.lost = true;
                     await this.store.forget(key);
                 }
             }
@@ -259,10 +263,19 @@ export default class Session {
         this.planned = time;
         this.timer = setTimeout(() => {
             this.timer = null;
-            this.round()
-                .then(() => this.plan())
-                .catch(error => window.console.error(error));
+            if (document.hidden && this.state === 'ended') {
+                return;
+            }
+            this.retry().catch(error => window.console.error(error));
         }, wait);
+    }
+
+    /**
+     * Exchanges now and plans the next exchange.
+     */
+    async retry() {
+        await this.round();
+        this.plan();
     }
 
     /**
@@ -271,7 +284,9 @@ export default class Session {
     plan() {
         // In a full lecture everybody asks less often, and a slow server gets three times the pause that it needs for an answer.
         const base = Math.max(this.config.interval * Math.max(1, this.peers.size / 12), Math.min(20000, this.took * 3));
-        if (this.state === 'refused') {
+        if (this.state === 'refused' || this.state === 'ended') {
+            // Somebody logs in again in another tab or window. A request from here would start a session of its own, and the login
+            // there would be refused. The page goes on when somebody comes back to it.
             return;
         }
         if (this.failures) {
@@ -350,7 +365,7 @@ export default class Session {
         } catch (error) {
             back();
             this.outbox = messages.concat(this.outbox);
-            await this.failed(error);
+            this.failed(error);
             return;
         }
         this.failures = 0;
@@ -384,12 +399,9 @@ export default class Session {
      *
      * @param {Error} error what happened
      */
-    async failed(error) {
+    failed(error) {
         this.failures++;
         if (error.kind === 'ended') {
-            if (await renewSession(this.config.user)) {
-                return;
-            }
             this.show('ended');
         } else if (error.kind === 'refused') {
             // For example a change that is too large, or a workspace that was deleted in the meantime.

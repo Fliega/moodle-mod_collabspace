@@ -62,7 +62,7 @@ export const init = async id => {
     const source = {doc: 'mod_collabspace/mode_doc', board: 'mod_collabspace/mode_board', code: 'mod_collabspace/mode_code'}[
         config.mode
     ];
-    const [{Y}, module, data] = await Promise.all([load('core'), import(source), loadSteps(config)]);
+    const [{Y}, module, data] = await Promise.all([load('core'), import(source), loadSteps(config)]).catch(() => [{}]);
     const loading = root.querySelector('[data-region="loading"]');
     if (!data || !data.steps.length) {
         loading.replaceChildren(t(data ? 'nothing_yet' : 'startfailed'));

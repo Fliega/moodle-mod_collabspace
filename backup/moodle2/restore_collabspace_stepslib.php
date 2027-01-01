@@ -93,6 +93,10 @@ class restore_collabspace_activity_structure_step extends restore_activity_struc
         $roles = json_decode((string)$data->rolemap, true);
         foreach (is_array($roles) ? $roles : [] as $name => $people) {
             $roles[$name] = array_values(array_filter(array_map($this->user(...), (array)$people)));
+            if ($people && !$roles[$name]) {
+                // Nobody of them was restored. Without an entry the role goes to a member of the group.
+                unset($roles[$name]);
+            }
         }
         $data->rolemap = $roles ? json_encode($roles) : null;
         // The content is drawn anew from the workspace, so that nothing foreign comes in with a changed backup.

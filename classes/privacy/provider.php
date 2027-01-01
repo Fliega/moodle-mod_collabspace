@@ -276,6 +276,8 @@ class provider implements
         global $DB;
         $roles = json_decode((string)$room->record->rolemap, true) ?: [];
         if (in_array($userid, array_merge([], ...array_values($roles)), true)) {
+            // A role without an entry goes to another member. An empty entry would close the section for everybody.
+            $roles = array_filter($roles, fn($people) => $people !== [$userid]);
             $roles = array_map(fn($people) => array_values(array_diff($people, [$userid])), $roles);
             $room->update(['rolemap' => json_encode($roles)]);
         }

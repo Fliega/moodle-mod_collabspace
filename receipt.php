@@ -26,6 +26,7 @@
 require('../../config.php');
 
 use mod_collabspace\local\pdf;
+use mod_collabspace\local\session;
 use mod_collabspace\local\submission;
 use mod_collabspace\output\page;
 
@@ -49,12 +50,10 @@ if ($download) {
 $page->title(get_string('receipt', 'mod_collabspace'));
 
 $people = [];
-foreach (json_decode((string)$receipt->detail, true) ?: [] as $userid => $person) {
-    $user = core_user::get_user($userid);
-    $people[] = ['name' => $user && $page->access->sees_person((int)$userid) ? fullname($user) : get_string(
-        'deleteduser',
-        'mod_collabspace'
-    ),
+$detail = json_decode((string)$receipt->detail, true) ?: [];
+$names = array_column((new session($room, $page->access))->people(array_keys($detail)), 'name', 'id');
+foreach ($detail as $userid => $person) {
+    $people[] = ['name' => $names[$userid],
         'share' => (int)($person['share'] ?? 0), 'added' => (int)($person['added'] ?? 0),
         'deleted' => (int)($person['deleted'] ?? 0),
         'minutes' => (int)($person['minutes'] ?? 0)];

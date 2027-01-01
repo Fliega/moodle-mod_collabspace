@@ -22,11 +22,13 @@
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-import {button, dialog, download, h, isDark, load, t} from 'mod_collabspace/lib';
+import {button, dialog, download, h, isDark, load, request, t} from 'mod_collabspace/lib';
 import {readAddress, uploadPicture} from 'mod_collabspace/media';
 import {REMOTE} from 'mod_collabspace/sync';
 
 const PAUSE = 160;
+/** @type {number} Milliseconds until a picture that could not be sent or loaded is tried again. */
+const AGAIN = 15000;
 const LANGUAGES = {
     en: 'en',
     de: 'de-DE',
@@ -90,19 +92,24 @@ const shapesOf = map => {
  * @param {Set} known pictures that are loaded already
  */
 const loadPictures = (config, files, api, known) => {
-    files.forEach(async(entry, id) => {
+    const show = async(entry, id) => {
         if (known.has(id) || !/^[0-9a-f]{40}\.\w+$/.test(entry?.file || '')) {
             return;
         }
         known.add(id);
         try {
-            const response = await fetch(config.media + entry.file);
-            const blob = await response.blob();
+            const blob = await request(config.media + entry.file, {}, response => response.blob(), 120000);
+            if (!blob.type.startsWith('image/')) {
+                // A page about an outage or a login instead of the picture.
+                throw new Error(blob.type);
+            }
             api.addFiles([{id, dataURL: await readAddress(blob), mimeType: blob.type, created: Date.now()}]);
         } catch (error) {
             known.delete(id);
+            setTimeout(() => show(entry, id), AGAIN);
         }
-    });
+    };
+    files.forEach(show);
 };
 
 /**
@@ -208,18 +215,25 @@ export const create = async({host, toolbar, session, config, root}) => {
             'csp-board'
         );
     };
-    const savePictures = current =>
+    const savePictures = (current, quiet = false) =>
         Object.values(current).forEach(async file => {
             if (pictures.has(file.id) || uploading.has(file.id) || files.has(file.id) || !session.info.edit) {
                 return;
             }
             uploading.add(file.id);
-            const blob = await (await fetch(file.dataURL)).blob();
-            const name = await uploadPicture(config, blob);
-            uploading.delete(file.id);
+            const name = await fetch(file.dataURL)
+                .then(response => response.blob())
+                .then(blob => uploadPicture(config, blob, quiet))
+                .catch(() => false);
             if (name) {
                 pictures.add(file.id);
                 files.set(file.id, {file: name, mimeType: file.mimeType});
+            } else if (name === null) {
+                // The others do not see the picture yet. A refused one stays in the list, so that it is not sent with each stroke.
+                setTimeout(() => {
+                    uploading.delete(file.id);
+                    savePictures({[file.id]: file}, true);
+                }, AGAIN);
             }
         });
     const start = shapesOf(elements);

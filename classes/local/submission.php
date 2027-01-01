@@ -67,6 +67,20 @@ final class submission {
     }
 
     /**
+     * Receipt of a person who has just handed in. The browser asks again if the first answer was lost on the way.
+     *
+     * @param room $room the workspace
+     * @param int $userid the person
+     * @return \stdClass|null null if the workspace is open or somebody else has handed it in
+     */
+    public static function handed_in_by(room $room, int $userid): ?\stdClass {
+        global $DB;
+        $rows = $DB->get_records('collabspace_receipts', ['roomid' => $room->id()], 'id DESC', '*', 0, 1);
+        $last = reset($rows);
+        return $room->record->frozen && $last && (int)$last->userid === $userid ? $last : null;
+    }
+
+    /**
      * Opens a workspace again.
      *
      * @param room $room the workspace

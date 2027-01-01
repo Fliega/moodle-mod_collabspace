@@ -77,7 +77,8 @@ class mod_collabspace_mod_form extends moodleform_mod {
         $mform->addHelpButton('phaseend', 'phaseend', 'mod_collabspace');
         $mform->hideIf('phaseend', 'jigsaw');
         $mform->addElement('textarea', 'roles', get_string('roles', 'mod_collabspace'), ['rows' => 5, 'cols' => 50]);
-        $mform->setType('roles', PARAM_TEXT);
+        // The names are plain text and escaped wherever they appear. PARAM_TEXT would cut "p<0.05".
+        $mform->setType('roles', PARAM_RAW);
         $mform->addHelpButton('roles', 'roles', 'mod_collabspace');
         $mform->hideIf('roles', 'editormode', 'neq', 'doc');
 
@@ -95,7 +96,7 @@ class mod_collabspace_mod_form extends moodleform_mod {
             get_string('tutorhint', 'mod_collabspace'),
             ['rows' => 3, 'cols' => 50, 'maxlength' => 2000]
         );
-        $mform->setType('tutorhint', PARAM_TEXT);
+        $mform->setType('tutorhint', PARAM_RAW_TRIMMED);
         $mform->addHelpButton('tutorhint', 'tutorhint', 'mod_collabspace');
         $mform->hideIf('tutorhint', 'tutor');
 

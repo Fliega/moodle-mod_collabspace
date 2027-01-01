@@ -133,4 +133,15 @@ final class provider_test extends workspace_testcase {
         $this->assertSame(0, $DB->count_records('collabspace_rooms'));
         $this->assertSame(0, $DB->count_records('collabspace_deltas'));
     }
+
+    public function test_section_of_a_deleted_person_stays_open(): void {
+        $room = $this->work();
+        [$ann, $ben] = [(int)$this->users['ann']->id, (int)$this->users['ben']->id];
+        $room->update(['rolemap' => json_encode(['One' => [$ann], 'Two' => [$ben]])]);
+        groups_remove_member($this->groups[0]->id, $ann);
+        provider::delete_data_for_users(new approved_userlist($room->space->context, 'mod_collabspace', [$ann]));
+        $new = room::load(space::from_id($room->space->id()), $room->id());
+        $this->assertStringNotContainsString((string)$ann, $new->record->rolemap);
+        $this->assertSame(['One' => [$ben], 'Two' => [$ben]], $new->roles());
+    }
 }

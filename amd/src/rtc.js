@@ -174,7 +174,7 @@ export default class Mesh {
         } catch (error) {
             return;
         }
-        if (typeof content.sdp !== 'string') {
+        if (typeof content?.sdp !== 'string') {
             return;
         }
         let link = this.links.get(client);
@@ -340,11 +340,14 @@ export default class Mesh {
             } catch (error) {
                 return;
             }
-            if (content.kind === 'state' && data.length < 30000) {
+            if (content?.kind === 'state' && data.length < 30000) {
                 this.session.setState(client, JSON.stringify(content.state));
-            } else if (content.kind === 'poke') {
+            } else if (content?.kind === 'poke') {
                 this.session.wake(30);
             }
+            return;
+        }
+        if (data.byteLength < 8) {
             return;
         }
         const view = new DataView(data);

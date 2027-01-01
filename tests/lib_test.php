@@ -134,4 +134,24 @@ final class lib_test extends workspace_testcase {
         $this->assertFalse(collabspace_pluginfile($this->course, $cm, $space->context, 'media', $other, false));
         $this->assertFalse(collabspace_pluginfile($this->course, $cm, $space->context, 'other', $args, false));
     }
+
+    public function test_signs_of_mathematics_survive_the_settings_form(): void {
+        global $CFG, $PAGE;
+        require_once($CFG->dirroot . '/course/modlib.php');
+        require_once($CFG->dirroot . '/mod/collabspace/mod_form.php');
+        $this->setAdminUser();
+        // The welcome message of the enrolment may have set up the theme already.
+        $PAGE = new \moodle_page();
+        $PAGE->set_course($this->course);
+        $space = $this->space(['roles' => 'One', 'tutor' => 1]);
+        [, , , $data] = get_moduleinfo_data($space->cm->get_course_module_record(true), $this->course);
+        \mod_collabspace_mod_form::mock_submit(['roles' => "Proof p<0.05\nA & B", 'tutorhint' => 'Ask why p<0.05 matters',
+            'tutor' => 1, 'name' => 'Task', 'editormode' => 'doc', 'grade' => ['modgrade_type' => 'none']] + (array)$data);
+        $cm = $space->cm->get_course_module_record(true);
+        $form = new \mod_collabspace_mod_form($data, $space->cm->sectionnum, $cm, $this->course);
+        $values = $form->get_submitted_data();
+        $this->assertSame(['Proof p<0.05', 'A & B'], preg_split('/\R/', $values->roles));
+        $this->assertSame('Ask why p<0.05 matters', $values->tutorhint);
+        $this->assertSame(['Proof p<0.05', 'A & B'], $this->space(['roles' => $values->roles])->config->roles);
+    }
 }

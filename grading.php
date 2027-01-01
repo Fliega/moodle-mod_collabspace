@@ -55,16 +55,18 @@ if (!$userid) {
 if (!isset($people[$userid])) {
     throw new moodle_exception('nopermissiontodo', 'mod_collabspace');
 }
-$PAGE->set_url($space->url('grading', ['userid' => $userid]));
 $page->title(get_string('grading', 'mod_collabspace') . ': ' . fullname($people[$userid]));
 $rooms = $grader->rooms($userid);
 $room = $rooms[0] ?? null;
 foreach ($rooms as $candidate) {
     $room = $candidate->id() === $roomid ? $candidate : $room;
 }
+// The form goes back to the workspace that is shown, and a whole group is the one of that workspace.
+$here = ['userid' => $userid] + ($room ? ['room' => $room->id()] : []);
+$PAGE->set_url($space->url('grading', $here));
 $group = $room && $room->phase() === space::TOGETHER ? count($space->people($room->groupid())) : 0;
 $form = new grade_form(
-    $PAGE->url,
+    $PAGE->url->out(false),
     ['space' => $space, 'instance' => $grader->instance($userid), 'group' => $group > 1 ? $group : 0]
 );
 $row = grades::row($space, $userid);
@@ -79,7 +81,7 @@ $place = array_search($userid, $order);
 $next = $order[$place + 1] ?? 0;
 if ($data = $form->get_data()) {
     $count = $grader->save($data, $userid, $room);
-    $target = isset($data->savenext) && $next ? ['userid' => $next] : (isset($data->savenext) ? [] : ['userid' => $userid]);
+    $target = isset($data->savenext) && $next ? ['userid' => $next] : (isset($data->savenext) ? [] : $here);
     redirect(
         $space->url('grading', $target),
         $count > 1 ? get_string('gradesaved', 'mod_collabspace', $count) : get_string('changessaved'),

@@ -297,9 +297,10 @@ function collabspace_refresh_events(int $courseid = 0, $instance = null, $cm = n
         $cmid = is_object($cm)
             ? $cm->id
             : ($cm ?: get_coursemodule_from_instance('collabspace', $record->id, $record->course)->id ?? 0);
+        $early = (int)$record->phase === space::TOGETHER && $record->phaseend > space::now();
         $dates = [
             'timelock' => $record->timelock,
-            'phaseend' => space::decode_config($record->workflowconfig)->jigsaw ? $record->phaseend : 0,
+            'phaseend' => space::decode_config($record->workflowconfig)->jigsaw && !$early ? $record->phaseend : 0,
         ];
         foreach ($dates as $type => $time) {
             $key = ['modulename' => 'collabspace', 'instance' => $record->id, 'eventtype' => $type];
@@ -451,6 +452,7 @@ function collabspace_reset_userdata(\stdClass $data): array {
                 collabspace_grade_item_update($record, 'reset');
             }
         }
+        collabspace_refresh_events((int)$data->courseid);
         $status[] = ['component' => $name, 'item' => get_string('resetwork', 'mod_collabspace'), 'error' => false];
     }
     if ($data->timeshift) {

@@ -82,9 +82,15 @@ class save_feedback extends base {
         if ($comment === '' || strlen($params['anchor']) > 5000 || !is_array(json_decode($params['anchor'], true))) {
             throw new \invalid_parameter_exception('Comment and place are needed');
         }
+        $criterion = \core_text::substr(fix_utf8($params['criterion']), 0, 255);
+        foreach ($DB->get_records('collabspace_feedback', ['roomid' => $room->id(), 'userid' => $access->userid]) as $row) {
+            if ([$row->comment, $row->anchor, $row->criterion] === [$comment, $params['anchor'], $criterion]) {
+                // The browser asks again if the first answer was lost on the way.
+                return ['id' => $row->id];
+            }
+        }
         return ['id' => $DB->insert_record('collabspace_feedback', ['roomid' => $room->id(), 'userid' => $access->userid,
-            'comment' => $comment,
-            'criterion' => \core_text::substr(fix_utf8($params['criterion']), 0, 255), 'anchor' => $params['anchor'],
+            'comment' => $comment, 'criterion' => $criterion, 'anchor' => $params['anchor'],
             'quote' => \core_text::substr(fix_utf8($params['quote']), 0, 300), 'timecreated' => $now, 'timemodified' => $now])];
     }
 

@@ -64,6 +64,22 @@ def _cs_run(ns):
     return out
 `;
 
+// Python keeps imported files in memory. Without this, tests would run against the program as it was before the last change.
+const FRESH = `
+import importlib as _il, os as _os, shutil as _sh, sys as _sys
+_sys.dont_write_bytecode = True
+_home = '/home/pyodide/'
+for _name, _module in list(_sys.modules.items()):
+    if str(getattr(_module, '__file__', None) or '').startswith(_home):
+        del _sys.modules[_name]
+for _name in _old.to_py():
+    if _os.path.isfile(_home + _name):
+        _os.remove(_home + _name)
+_sh.rmtree(_home + '__pycache__', ignore_errors=True)
+_il.invalidate_caches()
+`;
+let placed = [];
+
 const cleanTrace = message => String(message).split('\n').filter(line => !/_pyodide|pyodide\.asm|<exec>.*_cs_/.test(line)).join('\n');
 
 const runPython = async(job) => {
@@ -71,6 +87,11 @@ const runPython = async(job) => {
         const lines = (job.input || '').split('\n');
         return () => lines.length ? lines.shift() : null;
     })()});
+    const old = pyodide.runPython('{}');
+    old.set('_old', placed);
+    pyodide.runPython(FRESH, {globals: old});
+    old.destroy();
+    placed = Object.keys(job.files);
     Object.entries(job.files).forEach(([name, text]) => pyodide.FS.writeFile('/home/pyodide/' + name, text));
     const names = pyodide.runPython(`{'__name__': '${job.tests ? '__tests__' : '__main__'}'}`);
     await pyodide.runPythonAsync(job.files[job.main], {globals: names, filename: job.main});
