@@ -22,7 +22,7 @@
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-import {attempt, t, toast} from 'mod_collabspace/lib';
+import {call, t, toast} from 'mod_collabspace/lib';
 
 const TYPES = ['image/png', 'image/jpeg', 'image/gif', 'image/webp'];
 const WIDEST = 2400;
@@ -65,12 +65,13 @@ export const readAddress = blob =>
  *
  * @param {object} config values of the page
  * @param {Blob} file the picture
- * @return {Promise<string|null>} name of the picture in the workspace, null if it was refused
+ * @param {boolean} [quiet] true to say nothing about an outage, for a picture that is sent again
+ * @return {Promise<string|null|boolean>} name of the picture in the workspace, false if it is refused, null if it can be sent again
  */
-export const uploadPicture = async(config, file) => {
+export const uploadPicture = async(config, file, quiet = false) => {
     if (!TYPES.includes(file.type)) {
         toast(t('picture_type'), 'warning');
-        return null;
+        return false;
     }
     let blob = file;
     if (file.type !== 'image/gif' && file.size > 400000) {
@@ -78,18 +79,21 @@ export const uploadPicture = async(config, file) => {
             blob = await shrink(file);
         } catch (error) {
             toast(t('picture_type'), 'warning');
-            return null;
+            return false;
         }
     }
     if (blob.size > config.maxpicture) {
         toast(t('picture_large', Math.round(config.maxpicture / 1048576)), 'warning');
-        return null;
+        return false;
     }
     const address = await readAddress(blob);
-    const answer = await attempt(
-        'mod_collabspace_upload_media',
-        {roomid: config.room, data: address.split(',')[1]},
-        {timeout: 120000}
-    );
-    return answer ? answer.file : null;
+    try {
+        const data = {roomid: config.room, data: address.split(',')[1]};
+        return (await call('mod_collabspace_upload_media', data, {timeout: 120000})).file;
+    } catch (error) {
+        if (error.kind === 'refused' || !quiet) {
+            toast(error.message, 'danger');
+        }
+        return error.kind === 'refused' ? false : null;
+    }
 };

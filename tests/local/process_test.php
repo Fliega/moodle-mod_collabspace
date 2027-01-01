@@ -103,4 +103,18 @@ final class process_test extends workspace_testcase {
         $this->write($room, $this->users['ann'], 'Ten more..');
         $this->assertSame(COMPLETION_COMPLETE, $state());
     }
+
+    public function test_marks_of_one_minute_are_limited(): void {
+        global $DB;
+        $room = $this->room($this->space());
+        $builder = $this->write($room, $this->users['ann'], 'Start');
+        for ($i = 0; $i < 6; $i++) {
+            $builder->element($builder->root('prosemirror'), 'paragraph', [], ["Line {$i}"]);
+            $this->push($room, $this->users['ann'], $builder, false, array_fill(0, 20, ['chars' => 900, 'inside' => false]));
+        }
+        foreach ($DB->get_fieldset('collabspace_forensics', 'pasteflags', ['roomid' => $room->id()]) as $flags) {
+            $this->assertLessThanOrEqual(50, count(json_decode((string)$flags) ?: []));
+        }
+        $this->assertNotEmpty($DB->get_records_select('collabspace_forensics', 'pasteflags IS NOT NULL'));
+    }
 }

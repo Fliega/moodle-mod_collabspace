@@ -83,17 +83,18 @@ workspace to your AI provider.
 
 <br>
 
-| What | How much (version 1.0.1) |
+| What | How much (version 1.0.2; rows marked * are from 1.0.0) |
 |---|---|
-| Unit tests | 119 tests with 905 checks, Moodle 4.5 and 5.3, each on PostgreSQL, MariaDB and MySQL |
-| Browser tests | 7 scenarios with 116 steps in Chrome on both versions, with accessibility checks |
-| Merging | 6,000 random documents of several authors: PHP and the browser library give the same result |
-| One room | 200 learners, 20 of them drawing: answers after 72 ms (median) and 0.53 s (95 percent) |
-| 50 groups | 200 learners, 100 of them writing, six PHP processes: nothing lost, 0.5 s (median) and 1.0 s (95 percent) |
-| Failures | server answering 503 or not at all, ended session, no network: text kept and saved later |
-| Tutor | one local model, qwen2.5:7b |
+| Unit tests | 129 tests with 939 checks, Moodle 4.5 and 5.3, each on PostgreSQL and MariaDB |
+| Browser tests | 12 scenarios with 218 steps in Chrome on both versions, with accessibility checks |
+| JavaScript tests | 74 tests in Node.js 22: saving, outages, ended login, board, code lab |
+| Merging * | 6,000 random documents of several authors: PHP and the browser library give the same result |
+| One room * | 200 learners, 20 of them drawing: answers after 72 ms (median) and 0.53 s (95 percent) |
+| 50 groups * | 200 learners, 100 of them writing, six PHP processes: nothing lost, 0.5 s (median) and 1.0 s (95 percent) |
+| Failures * | server answering 503 or not at all, ended session, no network: text kept and saved later |
+| Tutor * | one local model, qwen2.5:7b |
 
-The trials were made with 1.0.0, which has the same code. Not tested: Safari, iPhones and iPads, screen readers with real users, voice
+The trials were made with 1.0.0, and not repeated since. Not tested: Safari, iPhones and iPads, screen readers with real users, voice
 across networks, TURN servers. The [test plan](docs/TEST_PLAN.md) shows how to repeat them.
 
 </details>

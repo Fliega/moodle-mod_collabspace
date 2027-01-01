@@ -41,7 +41,7 @@
 | PHP | 8.1 or later, as required by the Moodle release |
 | Databases | PostgreSQL, MariaDB and MySQL (tested) |
 | Browsers | Current versions of Chrome, Edge, Firefox and Safari |
-| Release | 1.0.1 (stable) |
+| Release | 1.0.2 (stable) |
 
 ## Installation
 

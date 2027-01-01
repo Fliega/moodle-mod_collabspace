@@ -201,4 +201,44 @@ final class services_test extends workspace_testcase {
         $this->expectExceptionMessage(get_string('nopermissiontodo', 'mod_collabspace'));
         room_action::execute($room->id(), 'version', 'Late', 0);
     }
+
+    public function test_repeated_comment_of_a_grader_is_saved_once(): void {
+        global $DB;
+        $room = $this->room($this->space());
+        $this->setUser($this->teacher);
+        $save = fn(string $text, string $place) => (int)save_feedback::execute($room->id(), 0, $text, '', $place, 'quote')['id'];
+        $id = $save('p<0.05 & more?', '{"from":1}');
+        $this->assertSame('p<0.05 & more?', $DB->get_field('collabspace_feedback', 'comment', ['id' => $id]));
+        $this->assertSame($id, $save('p<0.05 & more?', '{"from":1}'));
+        // The same words at another place are another comment.
+        $this->assertNotSame($id, $save('p<0.05 & more?', '{"from":9}'));
+        $this->assertSame(2, $DB->count_records('collabspace_feedback'));
+    }
+
+    public function test_handing_in_again_leads_to_the_same_receipt(): void {
+        global $DB;
+        $assign = $this->getDataGenerator()->create_module('assign', ['course' => $this->course->id]);
+        $room = $this->room($this->space(['assigncmid' => $assign->cmid]));
+        $this->write($room, $this->users['ann'], 'Done');
+        $this->setUser($this->users['ann']);
+        $first = export_assign::execute($room->id());
+        $this->assertEquals($first, export_assign::execute($room->id()));
+        $this->assertSame(1, $DB->count_records('collabspace_receipts'));
+        $this->assertCount(2, \core\task\manager::get_adhoc_tasks(\mod_collabspace\task\deliver_work::class));
+        // For somebody else it is news that the work is handed in already.
+        $this->setUser($this->users['ben']);
+        $this->expectExceptionMessage(get_string('handinrefused', 'mod_collabspace'));
+        export_assign::execute($room->id());
+    }
+
+    public function test_whoever_leaves_the_group_is_cut_off_at_once(): void {
+        $room = $this->room($this->space());
+        $builder = new builder(501);
+        $builder->element($builder->root('prosemirror'), 'paragraph', [], ['Before']);
+        $update = base64_encode($builder->update->encode());
+        $this->assertSame('saved', $this->sync($room, $this->users['ann'], ['client' => 501, 'update' => $update])['status']);
+        groups_remove_member($this->groups[0]->id, $this->users['ann']->id);
+        $this->expectException(\required_capability_exception::class);
+        $this->sync($room, $this->users['ann'], ['client' => 501]);
+    }
 }

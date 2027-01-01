@@ -144,4 +144,16 @@ final class access_test extends workspace_testcase {
         $everybody = array_unique(array_merge(...array_values($roles)));
         $this->assertEqualsCanonicalizing([(int)$this->users['ann']->id, (int)$this->users['ben']->id], $everybody);
     }
+
+    public function test_role_of_somebody_who_left_goes_to_a_member(): void {
+        $space = $this->space(['roles' => "Methods\nResults"]);
+        [$ann, $ben] = [(int)$this->users['ann']->id, (int)$this->users['ben']->id];
+        $room = $this->room($space);
+        $room->update(['rolemap' => json_encode(['Methods' => [$ann], 'Results' => [$ben]])]);
+        groups_remove_member($this->groups[0]->id, $ann);
+        $this->assertSame(['Methods' => [$ben], 'Results' => [$ben]], $this->room($space, 'ben')->roles());
+        // A role that a teacher has taken from everybody stays empty.
+        $room->update(['rolemap' => json_encode(['Methods' => [], 'Results' => [$ben]])]);
+        $this->assertSame([], $this->room($space, 'ben')->roles()['Methods']);
+    }
 }

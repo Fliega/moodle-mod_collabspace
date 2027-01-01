@@ -126,4 +126,16 @@ final class restore_test extends workspace_testcase {
         $this->assertSame(['One', 'Two'], $new->config->roles);
         $this->assertStringNotContainsString('Private', $this->room($new)->snapshot());
     }
+
+    public function test_role_of_somebody_who_is_not_restored_goes_to_a_member(): void {
+        global $DB;
+        $room = $this->room($this->space(['roles' => "One\nTwo"]));
+        $ben = (int)$this->users['ben']->id;
+        $room->update(['rolemap' => json_encode(['One' => [99999999], 'Two' => [$ben]])]);
+        $course = $this->copy_course(true);
+        $new = space::from_id((int)$DB->get_field('collabspace', 'id', ['course' => $course->id], MUST_EXIST));
+        $record = $DB->get_record('collabspace_rooms', ['collabspaceid' => $new->id()], '*', MUST_EXIST);
+        $this->assertEquals(['Two' => [$ben]], json_decode($record->rolemap, true));
+        $this->assertNotSame([], (new room($new, $record))->roles()['One']);
+    }
 }

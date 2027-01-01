@@ -385,6 +385,7 @@ $string['ui_policy_accept'] = 'Accept';
 $string['ui_preview'] = 'Preview';
 $string['ui_quote'] = 'Quote';
 $string['ui_readonly'] = 'Read only';
+$string['ui_recover_refused'] = 'Changes from your last visit could not be saved, because the workspace was closed or changed in the meantime.';
 $string['ui_recovered'] = 'Changes from your last visit were still in this browser. They are saved now.';
 $string['ui_redo'] = 'Redo';
 $string['ui_refused_text'] = 'Your last changes could not be saved, because the workspace was closed or changed in the meantime. Copy what you need, then load the page again.';

@@ -50,7 +50,9 @@ class export_assign extends base {
     public static function execute(int $roomid): array {
         $params = self::validate_parameters(self::execute_parameters(), ['roomid' => $roomid]);
         [$room, $access] = self::enter($params['roomid'], 'edit');
-        $receipt = $access->can_edit($room) ? submission::hand_in($room, $access->userid) : null;
+        $receipt = $access->can_edit($room)
+            ? submission::hand_in($room, $access->userid)
+            : submission::handed_in_by($room, $access->userid);
         if (!$receipt) {
             throw new \moodle_exception('handinrefused', 'mod_collabspace');
         }

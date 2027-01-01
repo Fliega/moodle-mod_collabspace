@@ -33,7 +33,6 @@ import {
     load,
     menu,
     readConfig,
-    renewSession,
     t,
     toast
 } from 'mod_collabspace/lib';
@@ -105,6 +104,9 @@ class Workspace {
         this.drawBanners();
         if (session.recovered) {
             toast(t('recovered'), 'success');
+        }
+        if (session.lost) {
+            toast(t('recover_refused'), 'warning');
         }
         window.addEventListener('beforeunload', event => {
             if (session.unsaved() && ['offline', 'ended', 'refused'].includes(session.state)) {
@@ -220,9 +222,11 @@ class Workspace {
                         icon: 'doc',
                         label: t('save_' + name),
                         run: async() => {
-                            this.mode.flush?.();
-                            await session.round();
-                            window.location.assign(config.links[name]);
+                            if (await this.save()) {
+                                window.location.assign(config.links[name]);
+                            } else {
+                                toast(t('handin_unsaved'), 'warning');
+                            }
                         }
                     })
                 );
@@ -363,9 +367,8 @@ class Workspace {
                     {
                         type: 'button',
                         click: async() => {
-                            if (await renewSession(config.user)) {
-                                session.wake(0);
-                            } else {
+                            await session.retry();
+                            if (session.state === 'ended') {
                                 toast(t('ended_still'), 'warning');
                             }
                         }
@@ -381,8 +384,8 @@ class Workspace {
                     'button.btn.btn-sm.btn-secondary',
                     {
                         type: 'button',
-                        click: async() => {
-                            await session.store.forget();
+                        click: () => {
+                            // They stay in the browser: the new page tries once more, for example after the work was opened again.
                             session.pending = [];
                             window.location.reload();
                         }
@@ -635,10 +638,25 @@ class Workspace {
     }
 
     /**
+     * Sends everything that is not saved yet.
+     *
+     * @return {Promise<boolean>} true if the server has it all
+     */
+    async save() {
+        this.mode.flush?.();
+        await this.session.round();
+        if (this.session.unsaved()) {
+            // The first exchange was under way already and did not have the last words.
+            await this.session.round();
+        }
+        return !this.session.unsaved();
+    }
+
+    /**
      * Asks and hands in.
      */
     async handIn() {
-        const {config, session} = this;
+        const {config} = this;
         const sure = await dialog({
             host: this.root,
             title: t('handin'),
@@ -648,12 +666,7 @@ class Workspace {
         if (!sure) {
             return;
         }
-        this.mode.flush?.();
-        await session.round();
-        if (session.unsaved()) {
-            await session.round();
-        }
-        if (session.unsaved()) {
+        if (!(await this.save())) {
             toast(t('handin_unsaved'), 'warning');
             return;
         }

@@ -28,6 +28,9 @@ use mod_collabspace\local\yjs\update;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 final class process {
+    /** @var int Large insertions that are noted for one minute. */
+    private const MAXFLAGS = 50;
+
     /** @var int Seconds that are counted together. */
     public const BUCKET = 60;
 
@@ -152,7 +155,7 @@ final class process {
             $DB->update_record('collabspace_forensics', ['id' => $row->id, 'charsadded' => $row->charsadded + $added,
                 'charsdeleted' => $row->charsdeleted + $deleted, 'edits' => $row->edits + 1,
                 'pasteflags' => $flags
-                    ? json_encode(array_merge(json_decode((string)$row->pasteflags) ?: [], $flags))
+                    ? json_encode(array_slice(array_merge(json_decode((string)$row->pasteflags) ?: [], $flags), 0, self::MAXFLAGS))
                     : $row->pasteflags]);
         }
         completion::check($this->room->space, $userid);

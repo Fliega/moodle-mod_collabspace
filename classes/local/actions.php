@@ -100,6 +100,11 @@ final class actions {
     private function version(string $text, int $number): void {
         global $DB;
         $name = \core_text::substr(trim(fix_utf8($text)), 0, 100);
+        $key = ['roomid' => $this->room->id(), 'userid' => $this->access->userid, 'seqnum' => $this->room->record->headseq];
+        if ($name !== '' && in_array($name, $DB->get_fieldset('collabspace_versions', 'name', $key), true)) {
+            // The browser asks again if the first answer was lost on the way.
+            return;
+        }
         if ($name === '' || $DB->count_records('collabspace_versions', ['roomid' => $this->room->id()]) >= self::MAXVERSIONS) {
             throw new \moodle_exception('versionrefused', 'mod_collabspace', '', self::MAXVERSIONS);
         }

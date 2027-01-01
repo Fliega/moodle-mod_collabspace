@@ -239,9 +239,13 @@ final class space {
      * Starts the group phase.
      */
     public function start_group_phase(): void {
-        global $DB;
+        global $CFG, $DB;
+        require_once($CFG->dirroot . '/mod/collabspace/lib.php');
         $this->record->phase = self::TOGETHER;
         $DB->update_record('collabspace', ['id' => $this->id(), 'phase' => self::TOGETHER, 'timemodified' => self::now()]);
+        // A teacher can start earlier than planned. Course page and calendar must not go on announcing the planned time.
+        collabspace_refresh_events(0, $this->record, (int)$this->cm->id);
+        rebuild_course_cache((int)$this->record->course, true);
     }
 
     /**

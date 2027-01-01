@@ -1026,6 +1026,11 @@
     width: 1rem;
     height: 1rem;
 }
+/* Rows lie directly below each other: high enough for a finger. */
+.csp-tests summary {
+    min-height: 24px;
+    padding: 0.2rem 0;
+}
 .csp-good summary .csp-icon {
     color: var(--bs-success, #357a32);
 }

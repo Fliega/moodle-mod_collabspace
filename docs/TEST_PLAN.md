@@ -57,11 +57,15 @@ course.
 From the root of Moodle, with [PHPUnit](https://moodledev.io/general/development/tools/phpunit) and
 [Behat](https://moodledev.io/general/development/tools/behat) set up:
 
-```bash
-vendor/bin/phpunit --testsuite mod_collabspace_testsuite
-vendor/bin/phpunit --filter test_sections_are_open_to_their_roles_only mod/collabspace/tests/local/sync_test.php
-php admin/tool/behat/cli/run.php --tags=@mod_collabspace
-```
+| Tests | What they cover | Command |
+| --- | --- | --- |
+| PHP | Rights, groups, saving, roles, grading, handing in, backup, privacy, limits | `vendor/bin/phpunit --testsuite mod_collabspace_testsuite` |
+| One of them | | `vendor/bin/phpunit --filter test_sections_are_open_to_their_roles_only mod/collabspace/tests/local/sync_test.php` |
+| Browser | Writing, drawing, programming, grading, phases, and what happens when a login ends or a group changes | `php admin/tool/behat/cli/run.php --tags=@mod_collabspace` |
+| JavaScript | Outage, silent server, ended login, lost answers, double clicks, half-written texts | `node --test 'tests/js/*.test.mjs'` |
+
+The JavaScript tests run in the folder of the plugin, without Moodle and without installing anything. They need Node 22.15 or newer.
+They load the real modules and the real Yjs, and put a small server of their own in the place of Moodle.
 
 A pass ends with `OK (... tests, ... assertions)` and with all scenarios passed; a run with skipped tests is not a pass. Static
 checks run with [moodle-plugin-ci](https://moodlehq.github.io/moodle-plugin-ci/), see `.github/workflows/ci.yml`.
@@ -125,6 +129,10 @@ About 15 minutes, on a site that is set up. Lena and Noah in two windows, Ruth i
   fail.
 - [ ] **TP-23 Files.** New file, new name, delete, and a second file with the same name (refused). Python can import the other file.
 - [ ] **TP-24 Keyboard.** The tab key indents by four spaces in Python. *Escape*, then *Tab* leaves the editor.
+- [ ] **TP-25 Changed program.** Run the tests of *Pair programming*, correct `median` in `main.py` and run them again at once. The
+  result belongs to the new program. Rename `main.py`: the import in the tests fails. **(auto for the change)**
+- [ ] **TP-26 Timer.** Run `setInterval(() => console.log("tick"), 500)` in JavaScript, then a program that prints `done`. No *tick*
+  appears after `done`.
 
 ### Roles and phases
 
@@ -135,6 +143,12 @@ About 15 minutes, on a site that is set up. Lena and Noah in two windows, Ruth i
 - [ ] **TP-33 Together.** Ruth starts the group phase. Both windows say so, and the drafts stand in sections with the names. *Show who
   wrote what* still has the right colours. **(auto)**
 - [ ] **TP-34 Start by time.** Set a start in two minutes. The phase changes with the next run of cron. **(auto)**
+- [ ] **TP-35 Early start.** Set the start to next week and start the group phase by hand. Course page and calendar no longer name next
+  week. **(auto)**
+- [ ] **TP-36 Holder leaves.** Take Lena out of Group 1. Her section gets another member, and a role that Ruth has taken from everybody
+  stays empty. **(auto)**
+- [ ] **TP-37 Signs in settings.** Name a role `Proof p<0.05` and write `Ask why p<0.05 matters` as hint for the tutor. Both are
+  complete when the settings are opened again, and the section shows the whole name. **(auto for the settings)**
 
 ### In the lesson (Ruth)
 
@@ -158,6 +172,10 @@ About 15 minutes, on a site that is set up. Lena and Noah in two windows, Ruth i
 - [ ] **TP-54 Rubric.** Fill in the rubric of *Timed report*. It fits into its column at 1366 and 390 pixels. The grade is right in
   the gradebook. **(auto for the grade)**
 - [ ] **TP-55 Hidden grade.** Hide the grade in the gradebook. Lena sees neither grade nor comments. **(auto)**
+- [ ] **TP-56 Two groups.** Put Lena into Group 2 as well. Open her in the grading, choose the workspace of Group 2 and grade *all
+  members*. Sofia gets the grade, Noah does not, and the page still shows Group 2. **(auto)**
+- [ ] **TP-57 Break while grading.** Type a grade, delete the session cookie, save and log in. The same person and workspace are open.
+  The grade has to be typed again. **(auto)**
 
 ### Handing in
 
@@ -169,6 +187,10 @@ About 15 minutes, on a site that is set up. Lena and Noah in two windows, Ruth i
 - [ ] **TP-63 Closing time.** At the closing time all windows become read-only. The workspace is handed in by the next run of cron.
   **(auto)**
 - [ ] **TP-64 Completion.** *Own work is needed* with 20 characters: done for Lena after 20 characters, not for Noah. **(auto)**
+- [ ] **TP-65 Lost answer.** Developer tools: block the answer of `mod_collabspace_export_assign` once the request is sent, then hand in
+  again. The receipt appears, and there is one. **(auto)**
+- [ ] **TP-66 Left after writing.** Lena writes, Noah hands in, and Ruth takes Lena out of the group. The receipt lists her share without
+  calling her *Deleted user*. **(auto)**
 
 ### Courses, roles and data
 
@@ -199,6 +221,19 @@ About 15 minutes, on a site that is set up. Lena and Noah in two windows, Ruth i
 - [ ] **TP-84 Closed while offline.** Lena is offline, Ruth sets the closing time to now. The changes of Lena are refused with a
   message, and she can still copy the text.
 - [ ] **TP-85 Direct connections blocked.** Switch them off in the settings. Everything but voice works.
+- [ ] **TP-86 Login in a second window.** Two windows side by side. End the session, and wait a minute at the login page before logging
+  in. The login works at the first try, and the workspace saves as soon as it is clicked. **(auto)**
+- [ ] **TP-87 Somebody else logs in.** End the session of Lena while she has unsaved text, and log in as Noah in the other tab. The page
+  of Lena sends nothing. After a login as Lena the text is saved. **(auto for the check of the person)**
+- [ ] **TP-88 Out of the group.** Noah writes, and Ruth takes him out of the group. *Not saved* appears within seconds, and nothing of
+  what he writes afterwards reaches the group. The same when Ruth hides the activity; once it is visible again, his text is saved at
+  his next visit. **(auto)**
+- [ ] **TP-89 Half-written answers.** Begin an answer in two conversations while Noah writes a comment. Both stay, with the cursor at its
+  place. **(auto)**
+- [ ] **TP-95 Comment while offline.** Ruth comments on a passage, offline, and presses *Save* twice. The dialog stays with a message.
+  Online, *Save* keeps the comment once. **(auto)**
+- [ ] **TP-96 Picture while offline.** Drop a photo on the whiteboard, offline. One message appears. Online, Noah sees the photo after
+  some seconds. Drop an SVG file and go on drawing: one message only. **(auto)**
 
 ### Look and use
 

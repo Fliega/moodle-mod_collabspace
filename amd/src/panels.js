@@ -22,7 +22,7 @@
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-import {ago, attempt, avatar, button, dialog, h, icon, t, toast} from 'mod_collabspace/lib';
+import {ago, attempt, avatar, button, call, dialog, h, icon, t, toast} from 'mod_collabspace/lib';
 import {REMOTE} from 'mod_collabspace/sync';
 
 /** Side panel. */
@@ -129,8 +129,12 @@ export default class Panels {
             return;
         }
         const top = this.host.scrollTop;
-        const draft = this.host.querySelector('textarea[data-draft]');
-        const kept = draft ? {key: draft.dataset.draft, value: draft.value, focus: document.activeElement === draft} : null;
+        // Every conversation has a field of its own, and somebody can have begun an answer in several of them.
+        const drafts = [...this.host.querySelectorAll('textarea[data-draft]')].map(field => ({
+            key: field.dataset.draft,
+            value: field.value,
+            place: document.activeElement === field ? [field.selectionStart, field.selectionEnd] : null
+        }));
         this.host.replaceChildren(
             h(
                 'div.csp-panel-head',
@@ -140,13 +144,16 @@ export default class Panels {
             ),
             ...this[this.open + 'View']()
         );
-        const again = kept && this.host.querySelector(`textarea[data-draft="${kept.key}"]`);
-        if (again) {
-            again.value = kept.value;
-            if (kept.focus) {
-                again.focus();
+        drafts.forEach(({key, value, place}) => {
+            const field = this.host.querySelector(`textarea[data-draft="${CSS.escape(key)}"]`);
+            if (field) {
+                field.value = value;
+                if (place) {
+                    field.focus();
+                    field.setSelectionRange(...place);
+                }
             }
-        }
+        });
         this.host.scrollTop = top;
     }
 
@@ -394,11 +401,36 @@ export default class Panels {
                       this.config.criteria.map(name => h('option', {value: name}, name))
                   )
                 : null;
+        const save = async() => {
+            const text = field.value.trim();
+            const time = Math.floor(Date.now() / 1000);
+            if (!grading) {
+                this.comments.set('c' + Math.random().toString(36).slice(2, 12), {text, time, ...place});
+                return true;
+            }
+            const criterion = choice ? choice.value : '';
+            try {
+                // The dialog stays open until the server has the comment, so that its text is not lost in an outage.
+                const {id} = await call('mod_collabspace_save_feedback', {
+                    roomid: this.config.room,
+                    comment: text,
+                    criterion,
+                    anchor: JSON.stringify(place.anchor),
+                    quote: place.quote
+                });
+                const name = this.session.people.get(this.config.user).name;
+                this.feedback = this.feedback.filter(row => row.id !== id);
+                this.feedback.push({id, own: true, name, criterion, text, time, ...place});
+                return true;
+            } catch (error) {
+                return error.message;
+            }
+        };
         const sure = await dialog({
             host: this.root,
             title: t(grading ? 'feedback_new' : 'comment_new'),
             confirm: t('save'),
-            check: () => field.value.trim() !== '',
+            check: () => (field.value.trim() === '' ? false : save()),
             body: [
                 place ? h('blockquote.csp-quote', {}, place.quote) : h('p.csp-hint', {}, this.mode().needs),
                 choice ? [h('label', {'for': 'csp-criterion'}, t('criterion')), choice] : [],
@@ -408,32 +440,6 @@ export default class Panels {
         });
         if (!sure) {
             return;
-        }
-        const text = field.value.trim();
-        const time = Math.floor(Date.now() / 1000);
-        if (!grading) {
-            this.comments.set('c' + Math.random().toString(36).slice(2, 12), {text, time, ...place});
-        } else {
-            const criterion = choice ? choice.value : '';
-            const answer = await attempt('mod_collabspace_save_feedback', {
-                roomid: this.config.room,
-                comment: text,
-                criterion,
-                anchor: JSON.stringify(place.anchor),
-                quote: place.quote
-            });
-            if (!answer) {
-                return;
-            }
-            this.feedback.push({
-                id: answer.id,
-                own: true,
-                name: this.session.people.get(this.config.user).name,
-                criterion,
-                text,
-                time,
-                ...place
-            });
         }
         this.changed();
         this.toggle('comments', true);
@@ -611,23 +617,28 @@ export default class Panels {
         const {config, session} = this;
         const save = async() => {
             const field = h('input.form-control', {id: 'csp-version', maxlength: 100});
-            const sure = await dialog({
+            const store = async() => {
+                const name = field.value.trim();
+                if (!name) {
+                    return false;
+                }
+                await session.round();
+                try {
+                    await call('mod_collabspace_room_action', {roomid: config.room, action: 'version', text: name});
+                } catch (error) {
+                    return error.message;
+                }
+                this.versions.unshift({id: 0, name, user: config.user, time: Math.floor(Date.now() / 1000)});
+                return true;
+            };
+            await dialog({
                 host: this.root,
                 title: t('version_new'),
                 confirm: t('save'),
-                check: () => field.value.trim() !== '',
+                check: store,
                 body: [h('label', {'for': 'csp-version'}, t('version_name')), field]
             });
-            if (!sure) {
-                return;
-            }
-            await session.round();
-            if (
-                await attempt('mod_collabspace_room_action', {roomid: config.room, action: 'version', text: field.value.trim()})
-            ) {
-                this.versions.unshift({id: 0, name: field.value.trim(), user: config.user, time: Math.floor(Date.now() / 1000)});
-                this.draw();
-            }
+            this.draw();
         };
         return [
             h('p.csp-hint', {}, t('versions_hint')),

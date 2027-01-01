@@ -22,7 +22,7 @@
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-import {h, t} from 'mod_collabspace/lib';
+import {h, request, t} from 'mod_collabspace/lib';
 
 const FILES = {
     'pyodide.asm.mjs': ['pyodide.asm.js', 'text'],
@@ -31,6 +31,8 @@ const FILES = {
     'pyodide-lock.json': ['pyodide-lock.json', 'text']
 };
 const LIMIT = 30000;
+/** @type {number} Milliseconds to load a file. Python has 12 MB. */
+const LOADING = 180000;
 const files = {};
 
 /**
@@ -43,17 +45,20 @@ const files = {};
 const fetchFile = (address, kind) => {
     files[address] =
         files[address] ||
-        fetch(address)
-            .then(response => {
+        request(
+            address,
+            {},
+            response => {
                 if (!response.ok) {
-                    throw new Error(t('loadfailed'));
+                    throw new Error(String(response.status));
                 }
                 return response[kind]();
-            })
-            .catch(error => {
-                delete files[address];
-                throw error;
-            });
+            },
+            LOADING
+        ).catch(() => {
+            delete files[address];
+            throw new Error(t('loadfailed'));
+        });
     return files[address];
 };
 
@@ -117,6 +122,10 @@ export default class Runner {
         if (message.type === 'done') {
             clearTimeout(this.timer);
             this.busy = false;
+            if (this.used) {
+                // Timers of the program may still print something, but not for ever.
+                this.timer = setTimeout(() => this.stop(), LIMIT);
+            }
         }
         this.listener(message);
     }
@@ -159,6 +168,10 @@ export default class Runner {
      * @param {object} job language, files, main, input and tests
      */
     async run(job) {
+        if (this.used) {
+            // Timers of an earlier JavaScript program would print into the output of this one.
+            this.stop();
+        }
         this.busy = true;
         const token = (this.token = {});
         try {
@@ -177,6 +190,7 @@ export default class Runner {
             if (this.token !== token) {
                 return;
             }
+            this.used = job.language !== 'python';
             this.frame.contentWindow.postMessage({job: {...job, runtime}}, '*');
             if (job.language !== 'python' || this.warm) {
                 this.limit();
@@ -197,6 +211,7 @@ export default class Runner {
         this.frame?.remove();
         this.frame = null;
         this.warm = false;
+        this.used = false;
         this.busy = false;
     }
 }

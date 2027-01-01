@@ -161,4 +161,36 @@ final class actions_test extends workspace_testcase {
         $this->expectException(\moodle_exception::class);
         media::save($room, (int)$this->users['ann']->id, '<svg xmlns="http://www.w3.org/2000/svg"><script/></svg>');
     }
+
+    public function test_version_is_kept_once_when_the_answer_was_lost(): void {
+        global $DB;
+        $room = $this->room($this->space());
+        $this->write($room, $this->users['ann'], 'Text');
+        $names = fn() => array_values($DB->get_fieldset('collabspace_versions', 'name', ['roomid' => $room->id()]));
+        $this->run_action($room, $this->users['ann'], 'version', 'First draft');
+        $this->run_action($room, $this->users['ann'], 'version', ' First draft ');
+        $this->assertSame(['First draft'], $names());
+        // The same name of somebody else, or for a later state, is another version.
+        $this->run_action($room, $this->users['ben'], 'version', 'First draft');
+        $this->write($room, $this->users['ann'], 'More');
+        $this->run_action($room, $this->users['ann'], 'version', 'First draft');
+        $this->assertCount(3, $names());
+    }
+
+    public function test_group_phase_before_its_time_is_no_longer_announced(): void {
+        global $DB;
+        $end = time() + WEEKSECS;
+        $space = $this->space(['jigsaw' => 1, 'phaseend' => $end]);
+        $ann = (int)$this->users['ann']->id;
+        $dates = function () use ($space, $ann): array {
+            $cm = get_fast_modinfo($this->course, $ann)->get_cm($space->cm->id);
+            return array_column(\core\activity_dates::get_dates_for_module($cm, $ann), 'timestamp');
+        };
+        $key = ['modulename' => 'collabspace', 'instance' => $space->id(), 'eventtype' => 'phaseend'];
+        $this->assertEquals([$end], $dates());
+        $this->assertTrue($DB->record_exists('event', $key));
+        $this->run_action($this->room($space), $this->teacher, 'groupphase');
+        $this->assertSame([], $dates());
+        $this->assertFalse($DB->record_exists('event', $key));
+    }
 }
